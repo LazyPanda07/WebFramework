@@ -159,7 +159,7 @@ namespace framework::utility
 		if (!handle)
 		{
 #ifdef __LINUX__
-			throw std::runtime_error(std::format("Can't load {} or its dependencies", pathToDLL.string()));
+			throw std::runtime_error(std::format("Can't load {} or its dependencies, dlerror: {}", pathToDLL.string(), dlerror()));
 #else
 			throw std::runtime_error(std::format("Can't load {} or its dependencies, GetLastError(): {}", pathToDLL.string(), GetLastError()));
 #endif
