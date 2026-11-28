@@ -93,7 +93,7 @@ HMODULE wf_get_instance(const char* path_to_dll)
 			if (!instance)
 			{
 #ifdef __LINUX__
-				printf("Can't load %s or its dependencies\n", path_to_dll);
+				printf("Can't load %s or its dependencies, dlerror: %s\n", path_to_dll, dlerror());
 #else
 				printf("GetLastError(): %llu\n", (uint64_t)GetLastError());
 #endif

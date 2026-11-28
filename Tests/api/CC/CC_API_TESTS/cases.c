@@ -64,7 +64,7 @@ static config_t createConfig()
 
 void initialize()
 {
-	wf_initialize_web_framework("WebFramework");
+	wf_initialize_web_framework("./WebFramework");
 }
 
 void configConstructors(bool* configuration, bool* basePath, bool* rawConfiguration)

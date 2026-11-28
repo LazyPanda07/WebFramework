@@ -138,7 +138,32 @@ namespace framework::utility
 				return std::format("{}{}{}{}", absolutePath.string(), prefix, fileName, extension);
 			};
 
-		std::filesystem::path realPath = makePathToDLL(pathToDLL.empty() ? "WebFramework" : pathToDLL);
+		
+
+		std::filesystem::path realPath;
+
+		if (pathToDLL.empty())
+		{
+#ifdef __LINUX__
+			if (std::filesystem::exists(std::filesystem::current_path() / "libWebFramework.so"))
+			{
+				realPath = makePathToDLL("./WebFramework");
+			}
+#else
+			if (std::filesystem::exists(std::filesystem::current_path() / "WebFramework.dll"))
+			{
+				realPath = makePathToDLL(".\\WebFramework");
+			}
+#endif
+			else
+			{
+				realPath = makePathToDLL("WebFramework");
+			}
+		}
+		else
+		{
+			realPath = makePathToDLL(pathToDLL);
+		}
 
 		if (realPath.is_absolute() && !std::filesystem::exists(realPath))
 		{

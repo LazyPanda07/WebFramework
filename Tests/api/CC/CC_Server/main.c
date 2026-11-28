@@ -28,7 +28,7 @@ int main(int argc, char** argv)
 		}
 	}
 
-	wf_initialize_web_framework("WebFramework");
+	wf_initialize_web_framework("./WebFramework");
 
 	config_t config;
 	web_framework_t server;
