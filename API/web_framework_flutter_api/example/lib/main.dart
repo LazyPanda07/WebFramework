@@ -91,7 +91,7 @@ class _AppState extends State<App> {
         return;
       }
 
-      await _server!.stop(wait: true);
+      await _server!.stop();
 
       setState(() {
         _isRunning = false;

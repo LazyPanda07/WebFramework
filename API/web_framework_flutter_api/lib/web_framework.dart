@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:ffi';
-import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:web_framework_flutter_api/dll_handler.dart';
@@ -13,10 +12,6 @@ import 'config.dart';
 class WebFramework {
   final Pointer<Void> _implementation;
   final DllHandler _handler;
-  Isolate? _startIsolate;
-  Isolate? _stopIsolate;
-  final ReceivePort _startPort = ReceivePort();
-  final ReceivePort _stopPort = ReceivePort();
 
   WebFramework._constructor(this._implementation, this._handler);
 
@@ -39,9 +34,7 @@ class WebFramework {
 
     Pointer<Pointer<Void>> exception = WebFrameworkException.createException();
     Pointer<Utf8> data = configPath.toNativeUtf8();
-    CreateWebFrameworkFromPath function = handler.instance
-        .lookupFunction<CreateWebFrameworkFromPath, CreateWebFrameworkFromPath>(
-            "createWebFrameworkFromPath");
+    CreateWebFrameworkFromPath function = handler.instance.lookupFunction<CreateWebFrameworkFromPath, CreateWebFrameworkFromPath>("createWebFrameworkFromPath");
 
     Pointer<Void> implementation = function.call(data, exception);
 
@@ -57,22 +50,16 @@ class WebFramework {
   /// [serverConfiguration] *.json config file content
   ///
   /// [applicationDirectory] Working directory
-  static Future<WebFramework> fromString(
-      String serverConfiguration, String applicationDirectory) async {
+  static Future<WebFramework> fromString(String serverConfiguration, String applicationDirectory) async {
     DllHandler handler = await DllHandler.create();
-
     applicationDirectory = "${handler.assetsPath}/$applicationDirectory";
 
     Pointer<Pointer<Void>> exception = WebFrameworkException.createException();
     Pointer<Utf8> serverConfigurationData = serverConfiguration.toNativeUtf8();
-    Pointer<Utf8> applicationDirectoryData =
-        applicationDirectory.toNativeUtf8();
-    CreateWebFrameworkFromString function = handler.instance.lookupFunction<
-        CreateWebFrameworkFromString,
-        CreateWebFrameworkFromString>("createWebFrameworkFromString");
+    Pointer<Utf8> applicationDirectoryData = applicationDirectory.toNativeUtf8();
+    CreateWebFrameworkFromString function = handler.instance.lookupFunction<CreateWebFrameworkFromString, CreateWebFrameworkFromString>("createWebFrameworkFromString");
 
-    Pointer<Void> implementation = function.call(
-        serverConfigurationData, applicationDirectoryData, exception);
+    Pointer<Void> implementation = function.call(serverConfigurationData, applicationDirectoryData, exception);
 
     malloc.free(serverConfigurationData);
     malloc.free(applicationDirectoryData);
@@ -87,15 +74,11 @@ class WebFramework {
   /// [config] Config instance
   static Future<WebFramework> fromConfig(Config config) async {
     DllHandler handler = await DllHandler.create();
-
     Pointer<Pointer<Void>> exception = WebFrameworkException.createException();
 
-    CreateWebFrameworkFromConfig function = handler.instance.lookupFunction<
-        CreateWebFrameworkFromConfig,
-        CreateWebFrameworkFromConfig>("createWebFrameworkFromConfig");
+    CreateWebFrameworkFromConfig function = handler.instance.lookupFunction<CreateWebFrameworkFromConfig, CreateWebFrameworkFromConfig>("createWebFrameworkFromConfig");
 
-    Pointer<Void> implementation =
-        function.call(config.implementation, exception);
+    Pointer<Void> implementation = function.call(config.implementation, exception);
 
     WebFrameworkException.checkException(exception, handler);
 
@@ -103,110 +86,29 @@ class WebFramework {
   }
 
   /// Start server
-  Future<void> start({bool wait = false}) async {
-    if (_startIsolate != null || _stopIsolate != null) {
-      return;
-    }
+  Future<void> start() async {
+    Pointer<Pointer<Void>> exception = WebFrameworkException.createException();
+    StartWebFrameworkServerDart function = _handler.instance.lookupFunction<StartWebFrameworkServerC, StartWebFrameworkServerDart>("startWebFrameworkServer");
 
-    _startIsolate = await Isolate.spawn((Map data) {
-      Pointer<Void> implementation =
-          Pointer<Void>.fromAddress(data["implementation"] as int);
-      DynamicLibrary library =
-          DynamicLibrary.open(data["libraryPath"] as String);
-      SendPort port = data["port"] as SendPort;
+    function.call(_implementation, false, Pointer.fromAddress(0), exception);
 
-      Pointer<Pointer<Void>> exception =
-          WebFrameworkException.createException();
-      StartWebFrameworkServerDart function = library.lookupFunction<
-          StartWebFrameworkServerC,
-          StartWebFrameworkServerDart>("startWebFrameworkServer");
-
-      function.call(implementation, true, nullptr, exception);
-
-      port.send(exception.address);
-    }, {
-      "implementation": _implementation.address,
-      "libraryPath": _handler.libraryPath,
-      "port": _startPort.sendPort
-    });
-
-    if (wait) {
-      Pointer<Pointer<Void>> exception =
-          Pointer<Pointer<Void>>.fromAddress(await _startPort.first as int);
-
-      _startIsolate?.kill(priority: Isolate.immediate);
-      _startIsolate = null;
-
-      WebFrameworkException.checkException(exception, _handler);
-    } else {
-      _startPort.first.then((address) {
-        Pointer<Pointer<Void>> exception =
-            Pointer<Pointer<Void>>.fromAddress(address as int);
-
-        _startIsolate?.kill(priority: Isolate.immediate);
-        _startIsolate = null;
-
-        WebFrameworkException.checkException(exception, _handler);
-      });
-    }
+    WebFrameworkException.checkException(exception, _handler);
   }
 
   /// Stop server
-  Future<void> stop({bool wait = true}) async {
-    if (_startIsolate == null || _stopIsolate != null) {
-      return;
-    }
+  Future<void> stop() async {
+    Pointer<Pointer<Void>> exception = WebFrameworkException.createException();
+    StopWebFrameworkServerDart function = _handler.instance.lookupFunction<StopWebFrameworkServerC, StopWebFrameworkServerDart>("stopWebFrameworkServer");
 
-    _stopIsolate = await Isolate.spawn((Map data) {
-      Pointer<Void> implementation =
-          Pointer<Void>.fromAddress(data["implementation"] as int);
-      SendPort port = data["port"] as SendPort;
-      DynamicLibrary library =
-          DynamicLibrary.open(data["libraryPath"] as String);
+    function.call(_implementation, true, exception);
 
-      Pointer<Pointer<Void>> exception =
-          WebFrameworkException.createException();
-      StopWebFrameworkServerDart function = library.lookupFunction<
-          StopWebFrameworkServerC,
-          StopWebFrameworkServerDart>("stopWebFrameworkServer");
-
-      function.call(implementation, true, exception);
-
-      port.send(exception.address);
-    }, {
-      "implementation": _implementation.address,
-      "libraryPath": _handler.libraryPath,
-      "port": _stopPort.sendPort
-    });
-
-    if (wait) {
-      Pointer<Pointer<Void>> exception =
-          Pointer<Pointer<Void>>.fromAddress(await _stopPort.first as int);
-
-      _stopIsolate?.kill(priority: Isolate.immediate);
-      _stopIsolate = null;
-
-      WebFrameworkException.checkException(exception, _handler);
-    } else {
-      _stopPort.first.then((address) {
-        Pointer<Pointer<Void>> exception =
-            Pointer<Pointer<Void>>.fromAddress(address as int);
-
-        _stopIsolate?.kill(priority: Isolate.immediate);
-        _stopIsolate = null;
-
-        WebFrameworkException.checkException(exception, _handler);
-      });
-    }
+    WebFrameworkException.checkException(exception, _handler);
   }
 
   /// Is server running
   bool isServerRunning() {
     Pointer<Pointer<Void>> exception = WebFrameworkException.createException();
-
-    IsServerRunningDart function = _handler.instance
-        .lookupFunction<IsServerRunningC, IsServerRunningDart>(
-            "isServerRunning");
+    IsServerRunningDart function = _handler.instance.lookupFunction<IsServerRunningC, IsServerRunningDart>("isServerRunning");
 
     bool result = function.call(_implementation, exception);
 

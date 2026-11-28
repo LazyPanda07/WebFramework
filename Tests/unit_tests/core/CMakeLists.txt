@@ -47,6 +47,14 @@ target_link_libraries(
 
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
 
+if (UNIX)
+	set_target_properties(
+		${PROJECT_NAME} PROPERTIES
+		BUILD_RPATH  "$ORIGIN"
+		INSTALL_RPATH "$ORIGIN"
+	)
+endif()
+
 add_custom_command(
 	TARGET ${PROJECT_NAME} POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different
