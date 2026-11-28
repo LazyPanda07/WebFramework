@@ -10,7 +10,16 @@ void wf_initialize_web_framework(const char* path_to_dll)
 	return;
 #endif
 
-	if (path_to_dll == NULL || !strcmp(path_to_dll, "") || !strcmp(path_to_dll, "WebFramework") ||
+	if (path_to_dll == NULL || !strcmp(path_to_dll, ""))
+	{
+#ifdef __LINUX__
+		wf_get_instance("./libWebFramework.so");
+#else
+		wf_get_instance(".\\WebFramework.dll");
+#endif
+	}
+
+	if (!strcmp(path_to_dll, "WebFramework") ||
 #ifdef __LINUX__
 		!strcmp(path_to_dll, "libWebFramework.so")
 #else

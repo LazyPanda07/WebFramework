@@ -19,7 +19,7 @@ void print_running_state(uint16_t listenPort)
 
 int main(int argc, char** argv)
 {
-	wf_initialize_web_framework("./WebFramework");
+	wf_initialize_web_framework(NULL);
 
 	config_t config;
 	web_framework_t server;
