@@ -96,7 +96,7 @@ int main(int argc, char** argv) try
 {
 	testing::InitGoogleTest(&argc, argv);
 
-	framework::utility::initializeWebFramework("WebFramework");
+	framework::utility::initializeWebFramework();
 
 	return RUN_ALL_TESTS();
 }

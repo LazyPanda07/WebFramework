@@ -15,7 +15,7 @@ if __name__ == '__main__':
 
         runtimes = os.getenv("RUNTIMES")
 
-        initialize_web_framework("WebFramework")
+        initialize_web_framework()
 
         config = Config(sys.argv[1])
 

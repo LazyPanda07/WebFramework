@@ -17,7 +17,7 @@ int main(int argc, char** argv) try
 		std::filesystem::remove("test_database.sqlite");
 	}
 
-	framework::utility::initializeWebFramework("WebFramework");
+	framework::utility::initializeWebFramework();
 
 	framework::utility::Config config(argv[1]);
 

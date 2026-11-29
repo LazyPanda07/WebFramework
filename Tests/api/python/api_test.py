@@ -100,6 +100,6 @@ class ConfigOverrideIntegerArray(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    initialize_web_framework("WebFramework")
+    initialize_web_framework()
 
     unittest.main()

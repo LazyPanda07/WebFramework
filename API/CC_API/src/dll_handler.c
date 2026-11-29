@@ -17,6 +17,8 @@ void wf_initialize_web_framework(const char* path_to_dll)
 #else
 		wf_get_instance(".\\WebFramework.dll");
 #endif
+
+		return;
 	}
 
 	if (!strcmp(path_to_dll, "WebFramework") ||
