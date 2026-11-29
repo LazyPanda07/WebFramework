@@ -27,64 +27,64 @@ namespace registrar
 			"initialize_web_framework",
 			[](const std::filesystem::path& pathToDll)
 			{
-				if (pathToDll.empty())
-				{
-					static std::vector<HMODULE> libraries;
-					constexpr std::array<std::string_view, 4> baseLibraryNames =
-					{
-						"FileManager",
-						"Localization",
-						"Log",
-						"sqlite3"
-					};
-					constexpr std::array<std::string_view, 1> windowsOnlyLibraryNames =
-					{
-						"libpq"
-					};
-
-					auto finishLibraryName = [](std::string_view libraryName) -> std::string
-						{
-#ifdef __LINUX__
-							return std::format("lib{}.so", libraryName);
-#else
-							return std::format("{}.dll", libraryName);
-#endif
-						};
-
-					py::module_ os = py::module_::import("os");
-					py::module_ webFrameworkApi = py::module_::import("web_framework_api");
-					std::filesystem::path basePath = os.attr("path").attr("dirname")(webFrameworkApi.attr("__file__")).cast<std::string>();
-
-					for (std::string_view libraryName : baseLibraryNames)
-					{
-						std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
-
-#ifdef __LINUX__
-						libraries.emplace_back(dlopen(actualPath.string().data(), RTLD_NOW | RTLD_GLOBAL));
-#else
-						libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
-#endif
-					}
-
-#ifndef __LINUX__
-					for (std::string_view libraryName : windowsOnlyLibraryNames)
-					{
-						std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
-
-						libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
-					}
-#endif
-
-#ifdef __LINUX__
-					framework::utility::initializeWebFramework(basePath / "libWebFramework.so");
-#else
-					framework::utility::initializeWebFramework(basePath / "WebFramework.dll");
-#endif
-				}
-				else
+				if (!pathToDll.empty())
 				{
 					framework::utility::initializeWebFramework(pathToDll);
+
+					return;
 				}
+
+				static std::vector<HMODULE> libraries;
+				constexpr std::array<std::string_view, 4> baseLibraryNames =
+				{
+					"FileManager",
+					"Localization",
+					"Log",
+					"sqlite3"
+				};
+				constexpr std::array<std::string_view, 1> windowsOnlyLibraryNames =
+				{
+					"libpq"
+				};
+
+				auto finishLibraryName = [](std::string_view libraryName) -> std::string
+					{
+#ifdef __LINUX__
+						return std::format("lib{}.so", libraryName);
+#else
+						return std::format("{}.dll", libraryName);
+#endif
+					};
+
+				py::module_ os = py::module_::import("os");
+				py::module_ webFrameworkApi = py::module_::import("web_framework_api");
+				std::filesystem::path basePath = os.attr("path").attr("dirname")(webFrameworkApi.attr("__file__")).cast<std::string>();
+
+				for (std::string_view libraryName : baseLibraryNames)
+				{
+					std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
+
+#ifdef __LINUX__
+					libraries.emplace_back(dlopen(actualPath.string().data(), RTLD_NOW | RTLD_GLOBAL));
+#else
+					libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
+#endif
+				}
+
+#ifndef __LINUX__
+				for (std::string_view libraryName : windowsOnlyLibraryNames)
+				{
+					std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
+
+					libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
+				}
+#endif
+
+#ifdef __LINUX__
+				framework::utility::initializeWebFramework(basePath / "libWebFramework.so");
+#else
+				framework::utility::initializeWebFramework(basePath / "WebFramework.dll");
+#endif
 			},
 			"path_to_dll"_a = ""
 		);

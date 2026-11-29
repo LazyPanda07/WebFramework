@@ -23,7 +23,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     try:
-        initialize_web_framework()
+        initialize_web_framework("./WebFramework")
 
         config = Config(args.config)
 
