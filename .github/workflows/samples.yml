@@ -433,27 +433,8 @@ jobs:
       run: flutter build linux --release
 
     - name: Move WebFramework
-      run: mv Linux/*.so API/web_framework_flutter_api/example/build/linux/x64/release/bundle/
-
-    - name: Create run.sh
-      working-directory: API/web_framework_flutter_api/example
-      run: |
-        APP_DIR="$(realpath build/linux/x64/release/bundle)"
-
-        cat > "$APP_DIR/run.sh" <<'EOF'
-        #!/bin/bash
-
-        set -e
-
-        APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-        export LD_LIBRARY_PATH="$APP_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-
-        exec "$APP_DIR/web_framework_flutter_api_example" "$@"
-        EOF
-
-        chmod +x "$APP_DIR/run.sh"
-
+      run: mv Linux/*.so API/web_framework_flutter_api/example/build/linux/x64/release/bundle/lib/
+      
     - name: Upload artifacts
       uses: actions/upload-artifact@v6
       with:
