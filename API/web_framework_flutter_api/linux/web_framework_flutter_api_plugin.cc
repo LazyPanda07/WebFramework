@@ -44,7 +44,7 @@ static void web_framework_flutter_api_plugin_handle_method_call(WebFrameworkFlut
 }
 
 FlMethodResponse *getLibraryPath() {
-    std::filesystem::path currentPath = getCurrentPath() / "libWebFramework.so";
+    std::filesystem::path currentPath = getCurrentPath() / "lib" / "libWebFramework.so";
 
     g_autofree
     gchar *data = g_strdup_printf("%s", currentPath.string().data());
