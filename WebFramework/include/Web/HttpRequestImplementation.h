@@ -63,6 +63,7 @@ namespace framework
 		ExceptionData exceptionData;
 		mutable std::vector<interfaces::IDatabase*> databases;
 		uint16_t port;
+		interfaces::RequestState state;
 
 	private:
 		static bool isWebFrameworkDynamicPages(std::string_view filePath);
@@ -293,6 +294,10 @@ namespace framework
 		void* getTokenPayload() const override;
 
 		void* getWebFrameworkInstance() const override;
+
+		virtual void setRequestState(interfaces::RequestState state) override;
+
+		virtual interfaces::RequestState getRequestState() const override;
 
 		interfaces::IDatabase* getOrCreateDatabase(const char* databaseName, const char* databaseImplementationName) override;
 

@@ -36,6 +36,11 @@ namespace framework::serve_loop
 		{
 			[this, isMultithreaded = webServerType == json_settings_values::multiThreadedWebServerTypeValue, &largeBodyHandler = stream.getNetwork<web::http::HttpNetwork>().getLargeBodyHandler()](ExecutorServer::ServiceState& state)
 			{
+				if (request.getRequestState() == interfaces::RequestState::inProgress)
+				{
+					return;
+				}
+
 				if (!isMultithreaded && largeBodyHandler.isRunning())
 				{
 					state = ExecutorServer::ServiceState::skipResponse;
@@ -44,6 +49,8 @@ namespace framework::serve_loop
 				}
 
 				stream >> request;
+
+				request.setRequestState(interfaces::RequestState::complete);
 
 				if (stream.eof()) // request may be empty
 				{
@@ -57,6 +64,11 @@ namespace framework::serve_loop
 			std::bind(serveRequest, std::ref(request), std::ref(response), std::ref(executors), std::ref(events), std::placeholders::_1),
 			[this](ExecutorServer::ServiceState& _)
 			{
+				if (request.getRequestState() == interfaces::RequestState::inProgress)
+				{
+					return;
+				}
+
 				if (size_t bodySize = response.getBodySize())
 				{
 					constexpr std::string_view acceptEncodingHeader = "Accept-Encoding";
@@ -78,6 +90,8 @@ namespace framework::serve_loop
 				}
 
 				stream << response;
+
+				request.setRequestState(interfaces::RequestState::waitRequest);
 			}
 		};
 	}
@@ -87,7 +101,10 @@ namespace framework::serve_loop
 		const void* lastChainTask = &*chain.rbegin();
 		const std::function<void(ExecutorServer::ServiceState&)>* task = &chain.front();
 
-		response.setDefault();
+		if (request.getRequestState() == interfaces::RequestState::waitRequest)
+		{
+			response.setDefault();
+		}
 
 		while (task)
 		{
@@ -131,5 +148,7 @@ namespace framework::serve_loop
 		request(manager, server, resources, resources, address, this->stream, port)
 	{
 		this->init(serveRequest, manager, server, executorsManager, address, additionalSettings, events, port, webServerType);
+
+		request.setRequestState(interfaces::RequestState::waitRequest);
 	}
 }

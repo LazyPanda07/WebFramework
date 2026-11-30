@@ -63,6 +63,13 @@ namespace framework::interfaces
 		~CExceptionData() = default;
 	};
 
+	enum RequestState : uint8_t
+	{
+		waitRequest,
+		inProgress,
+		complete
+	};
+
 	class IHttpRequest
 	{
 	public:
@@ -168,6 +175,10 @@ namespace framework::interfaces
 		virtual void* getTokenPayload() const = 0;
 
 		virtual void* getWebFrameworkInstance() const = 0;
+
+		virtual void setRequestState(RequestState state) = 0;
+
+		virtual RequestState getRequestState() const = 0;
 
 		virtual IDatabase* getOrCreateDatabase(const char* databaseName, const char* databaseImplementationName) = 0;
 

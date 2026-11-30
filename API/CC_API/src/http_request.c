@@ -830,3 +830,25 @@ web_framework_exception_t wf_throw_web_framework_exception(http_request_t implem
 
 	return exception;
 }
+
+web_framework_exception_t wf_set_request_state(http_request_t implementation, request_state_t state)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef void (*setRequestState)(void* implementation, request_state_t, void** exception);
+
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(setRequestState, state, &exception);
+
+	return exception;
+}
+
+web_framework_exception_t wf_get_request_state(http_request_t implementation, request_state_t* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef request_state_t(*getRequestState)(void* implementation, void** exception);
+
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRequestState, &exception);
+
+	return exception;
+}

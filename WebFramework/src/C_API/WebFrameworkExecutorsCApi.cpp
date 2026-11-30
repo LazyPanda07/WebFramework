@@ -1260,6 +1260,48 @@ bool isExceptionDataValid(HttpRequestObject request, Exception* exception)
 	return false;
 }
 
+void setRequestState(HttpRequestObject request, RequestState state, Exception* exception)
+{
+	try
+	{
+		static_cast<framework::interfaces::IHttpRequest*>(request)->setRequestState(static_cast<framework::interfaces::RequestState>(state));
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+}
+
+RequestState getRequestState(HttpRequestObject request, Exception* exception)
+{
+	try
+	{
+		return static_cast<RequestState>(static_cast<framework::interfaces::IHttpRequest*>(request)->getRequestState());
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return static_cast<RequestState>(0);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 String getExecutorInitParameters(ExecutorSettings executorsSettings, Exception* exception)

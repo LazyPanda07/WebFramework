@@ -19,6 +19,11 @@ namespace registrar
 	{
 		using namespace py::literals;
 
+		py::enum_<framework::RequestState>(m, "RequestState")
+			.value("in_progress", framework::RequestState::inProgress)
+			.value("complete", framework::RequestState::complete)
+			.export_values();
+
 		py::class_<framework::HttpRequest>(m, "HttpRequest")
 			.def
 			(
@@ -45,12 +50,14 @@ namespace registrar
 				}
 			)
 			.def("set_attribute", &framework::HttpRequest::setAttribute, "name"_a, "value"_a)
+			.def("set_request_state", &framework::HttpRequest::setRequestState, "state"_a)
 			.def("get_attribute", &framework::HttpRequest::getAttribute)
 			.def("delete_session", &framework::HttpRequest::deleteSession)
 			.def("remove_attribute", &framework::HttpRequest::removeAttribute, "name"_a)
 			.def("get_cookies", &framework::HttpRequest::getCookies)
 			.def("get_multiparts", &framework::HttpRequest::getMultiparts)
 			.def("get_large_data", &framework::HttpRequest::getLargeData)
+			.def("get_request_state", &framework::HttpRequest::getRequestState)
 			.def
 			(
 				"send_asset_file",

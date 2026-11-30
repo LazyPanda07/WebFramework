@@ -102,14 +102,18 @@ jobs:
       with:
         python-version: "${{ env.PYTHON_VERSION }}"
 
+    - name: Install build
+      run: python -m pip install build
+
     - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
 
     - name: Build WebFramework
+      shell: cmd
       run: |
           mkdir build
           cd build
-          cmake -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}\WebFrameworkLibrary -G "Ninja" ..
+          cmake -DCMAKE_INSTALL_PREFIX=../WebFrameworkLibrary -G "Ninja" ..
           cmake --build . -j
           cmake --install .
 

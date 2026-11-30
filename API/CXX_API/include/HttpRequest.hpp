@@ -36,6 +36,12 @@ namespace framework
 		{ std::string(T::taskBrokerName) } -> std::same_as<std::string>;
 	};
 
+	enum class RequestState : uint8_t
+	{
+		inProgress = 1,
+		complete = 2
+	};
+
 	class Multipart
 	{
 	private:
@@ -252,7 +258,7 @@ namespace framework
 		/**
 		 * @brief Get file content
 		 * @param filePath Path to asset file from assets folder
-		 * @return 
+		 * @return
 		 */
 		std::string getFile(const std::filesystem::path& filePath) const;
 
@@ -260,15 +266,15 @@ namespace framework
 		 * @brief Process static files like .md
 		 * @param fileData Static file content
 		 * @param fileExtension Supported processing extension
-		 * @return 
+		 * @return
 		 */
 		std::string processStaticFile(std::string_view fileData, std::string_view fileExtension);
 
 		/**
 		 * @brief Process .wfdp files
 		 * @param fileData WFDP file content
-		 * @param variables 
-		 * @return 
+		 * @param variables
+		 * @return
 		 */
 		std::string processDynamicFile(std::string_view fileData, const JsonObject& arguments);
 
@@ -276,6 +282,12 @@ namespace framework
 		 * @brief Internal use
 		 */
 		void setExceptionData(std::string_view errorMessage, ResponseCodes responseCode, std::string_view logCategory = "");
+
+		/**
+		 * @brief Set current request state
+		 * @param state framework::RequestState values
+		 */
+		void setRequestState(RequestState state);
 
 		/// <summary>
 		/// Getter for JsonParser
@@ -310,13 +322,15 @@ namespace framework
 		uint16_t getClientPort() const;
 
 		/**
-		 * @brief 
+		 * @brief
 		 * @param index Port index from config or 0 if port is single value
-		 * @return 
+		 * @return
 		 */
 		uint16_t getServerPort(size_t index = 0) const;
 
 		uint16_t getCurrentPort() const;
+
+		RequestState getRequestState() const;
 
 		template<DatabaseImplementation T = DefaultDatabase>
 		Database getOrCreateDatabase(std::string_view databaseName);
@@ -437,7 +451,7 @@ namespace framework
 	inline void HttpRequest::enqueueTask(Args&&... args)
 	{
 		TaskSerializerT serializer(std::forward<Args>(args)...);
-		
+
 		this->enqueueTask<MessageBrokerT>(serializer);
 	}
 
@@ -782,7 +796,7 @@ namespace framework
 			dynamicFunctionController.dynamicFunction = dynamicFunction;
 			dynamicFunctionController.callFunction = &DynamicFunction::call;
 			dynamicFunctionController.deleter = &DynamicFunction::deleter;
-			
+
 			implementation->registerDynamicFunctionClass(functionName.data(), T::dynamicFunctionImplementationName.data(), static_cast<void*>(&dynamicFunctionController));
 		}
 		else if constexpr (T::dynamicFunctionImplementationName == "python")
@@ -851,6 +865,11 @@ namespace framework
 		implementation->setExceptionData(errorMessage.data(), static_cast<int>(responseCode), logCategory.data());
 	}
 
+	inline void HttpRequest::setRequestState(RequestState state)
+	{
+		implementation->setRequestState(static_cast<interfaces::RequestState>(state));
+	}
+
 	inline const JsonParser& HttpRequest::getJson() const
 	{
 		return json;
@@ -899,6 +918,11 @@ namespace framework
 	inline uint16_t HttpRequest::getCurrentPort() const
 	{
 		return implementation->getCurrentPort();
+	}
+
+	inline RequestState HttpRequest::getRequestState() const
+	{
+		return static_cast<RequestState>(implementation->getRequestState());
 	}
 
 	template<DatabaseImplementation T>

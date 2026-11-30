@@ -9,6 +9,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+public enum RequestState : byte
+{
+	inProgress = 1,
+	Complete = 2
+}
+
 public sealed partial class HttpRequest(nint implementation)
 {
 	internal readonly IntPtr implementation = implementation;
@@ -84,6 +90,12 @@ public sealed partial class HttpRequest(nint implementation)
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial void setAttribute(IntPtr implementation, string name, string value, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial void setRequestState(IntPtr implementation, RequestState state, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial RequestState getRequestState(IntPtr implementation, ref IntPtr exception);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial IntPtr getAttribute(IntPtr implementation, string name, ref IntPtr exception);
@@ -352,6 +364,18 @@ public sealed partial class HttpRequest(nint implementation)
 		IntPtr exception = IntPtr.Zero;
 
 		setAttribute(implementation, name, value, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+	}
+
+	public void SetRequestState(RequestState state)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		setRequestState(implementation, state, ref exception);
 
 		if (exception != IntPtr.Zero)
 		{
@@ -964,6 +988,20 @@ public sealed partial class HttpRequest(nint implementation)
 		);
 
 		handle.Free();
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	public RequestState GetRequest()
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		RequestState result = getRequestState(implementation, ref exception);
 
 		if (exception != IntPtr.Zero)
 		{

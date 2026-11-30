@@ -100,7 +100,8 @@ namespace framework
 		clientAddr(clientAddr),
 		staticResources(staticResources),
 		dynamicResources(dynamicResources),
-		port(port)
+		port(port),
+		state(interfaces::RequestState::waitRequest)
 	{
 
 	}
@@ -640,6 +641,16 @@ namespace framework
 	void* HttpRequestImplementation::getWebFrameworkInstance() const
 	{
 		return &serverReference.getFrameworkInstance();
+	}
+
+	void HttpRequestImplementation::setRequestState(interfaces::RequestState state)
+	{
+		this->state = state;
+	}
+
+	interfaces::RequestState HttpRequestImplementation::getRequestState() const
+	{
+		return state;
 	}
 
 	interfaces::IDatabase* HttpRequestImplementation::getOrCreateDatabase(const char* databaseName, const char* databaseImplementationName)

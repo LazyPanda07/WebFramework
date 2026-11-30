@@ -6,6 +6,8 @@ typedef void* HttpResponseObject;
 typedef void* HttpRequestObject;
 typedef void* TaskExecutorContextObject;
 
+enum RequestState : uint8_t;
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 EXPORT void setResponseBody(HttpResponseObject response, const char* body, size_t bodySize, Exception* exception);
@@ -123,6 +125,10 @@ EXPORT void throwWebFrameworkException(HttpRequestObject request, const char* er
 EXPORT void setExceptionData(HttpRequestObject request, const char* errorMessage, int32_t responseCode, const char* logCategory);
 
 EXPORT bool isExceptionDataValid(HttpRequestObject request, Exception* exception);
+
+EXPORT void setRequestState(HttpRequestObject request, RequestState state, Exception* exception);
+
+EXPORT RequestState getRequestState(HttpRequestObject request, Exception* exception);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

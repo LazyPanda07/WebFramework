@@ -73,6 +73,12 @@ typedef struct multipart
 	size_t data_size;
 } multipart_t;
 
+typedef enum request_state
+{
+	in_progress = 1,
+	complete = 2
+} request_state_t;
+
 /**
  * @brief Raw string with query parameters
  * @param implementation http_request_t instance
@@ -517,3 +523,16 @@ web_framework_exception_t wf_enqueue_task
  * @return Error if occurred
  */
 web_framework_exception_t wf_throw_web_framework_exception(http_request_t implementation, const char* exception_message, response_codes_t response_code, const char* log_category, size_t exception_hash);
+
+/**
+ * @brief Set current request state
+ * @param implementation http_request_t instance
+ * @param state request_state_t values
+ */
+web_framework_exception_t wf_set_request_state(http_request_t implementation, request_state_t state);
+
+/**
+ * @brief Get current request state
+ * @param implementation http_request_t instance
+ */
+web_framework_exception_t wf_get_request_state(http_request_t implementation, request_state_t* result);
