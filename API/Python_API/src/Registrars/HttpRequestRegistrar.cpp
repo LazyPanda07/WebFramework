@@ -20,8 +20,8 @@ namespace registrar
 		using namespace py::literals;
 
 		py::enum_<framework::RequestState>(m, "RequestState")
-			.value("in_progress", framework::RequestState::inProgress)
-			.value("complete", framework::RequestState::complete)
+			.value("IN_PROGRESS", framework::RequestState::inProgress)
+			.value("COMPLETE", framework::RequestState::complete)
 			.export_values();
 
 		py::class_<framework::HttpRequest>(m, "HttpRequest")

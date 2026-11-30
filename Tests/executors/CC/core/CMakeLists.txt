@@ -16,6 +16,7 @@ add_library(
 	src/TokenExecutor.c
 	src/TokenGiverExecutor.c
 	src/WebSocketEcho.c
+	src/OngoingRequestExecutor.c
 )
 
 target_link_libraries(

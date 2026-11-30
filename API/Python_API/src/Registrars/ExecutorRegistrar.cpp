@@ -22,16 +22,16 @@ namespace registrar
 		py::class_<framework::utility::ExecutorSettings> executorSettings(m, "ExecutorSettings");
 
 		py::enum_<framework::utility::ExecutorSettings::LoadType>(executorSettings, "LoadType")
-			.value("initialization", framework::utility::ExecutorSettings::LoadType::initialization)
-			.value("dynamic", framework::utility::ExecutorSettings::LoadType::dynamic)
-			.value("none", framework::utility::ExecutorSettings::LoadType::none)
+			.value("INITIALIZATION", framework::utility::ExecutorSettings::LoadType::initialization)
+			.value("DYNAMIC", framework::utility::ExecutorSettings::LoadType::dynamic)
+			.value("NONE", framework::utility::ExecutorSettings::LoadType::none)
 			.export_values();
 
 		py::enum_<framework::utility::ExecutorType>(m, "ExecutorType")
-			.value("stateful", framework::utility::ExecutorType::stateful)
-			.value("stateless", framework::utility::ExecutorType::stateless)
-			.value("heavyOperationStateful", framework::utility::ExecutorType::heavyOperationStateful)
-			.value("heavyOperationStateless", framework::utility::ExecutorType::heavyOperationStateless)
+			.value("STATEFUL", framework::utility::ExecutorType::stateful)
+			.value("STATELESS", framework::utility::ExecutorType::stateless)
+			.value("HEAVYOPERATIONSTATEFUL", framework::utility::ExecutorType::heavyOperationStateful)
+			.value("HEAVYOPERATIONSTATELESS", framework::utility::ExecutorType::heavyOperationStateless)
 			.export_values();
 
 		py::enum_<framework::ResponseCodes>(m, "ResponseCodes")

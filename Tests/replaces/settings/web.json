@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/LazyPanda07/WebFramework/refs/heads/main/schemas/executors_schema.json",
   "HelloExecutor": {
     "route": "",
     "loadType": "initialization",
@@ -72,6 +73,11 @@
   "TokenGiverExecutor": {
     "route": "get_token",
     "loadType": "initialization",
+    "api": "{API_TYPE}"
+  },
+  "OngoingRequestExecutor": {
+    "route": "ongoing_request",
+    "loadType": "dynamic",
     "api": "{API_TYPE}"
   }
 }

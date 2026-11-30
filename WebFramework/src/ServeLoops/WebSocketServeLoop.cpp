@@ -55,6 +55,11 @@ namespace framework::serve_loop
 {
 	bool WebSocketServeLoop::run()
 	{
+		if (!this->getStream().getNetwork().isDataAvailable())
+		{
+			return false;
+		}
+
 		std::vector<web::web_socket::Frame> inputFrames;
 
 		stream >> inputFrames;

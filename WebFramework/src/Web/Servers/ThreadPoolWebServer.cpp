@@ -120,11 +120,6 @@ namespace framework
 			}
 		}
 
-		if (!loop->getStream().getNetwork().isDataAvailable())
-		{
-			return false;
-		}
-
 		return serve_loop::ServeLoop::runLoop(loop, events) || loop->getStream().eof();
 	}
 

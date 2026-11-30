@@ -34,18 +34,30 @@ namespace framework::serve_loop
 
 		chain =
 		{
-			[this, isMultithreaded = webServerType == json_settings_values::multiThreadedWebServerTypeValue, &largeBodyHandler = stream.getNetwork<web::http::HttpNetwork>().getLargeBodyHandler()](ExecutorServer::ServiceState& state)
+			[this, isThreadPool = webServerType == json_settings_values::threadPoolWebServerTypeValue, &largeBodyHandler = stream.getNetwork<web::http::HttpNetwork>().getLargeBodyHandler()](ExecutorServer::ServiceState& state)
 			{
 				if (request.getRequestState() == interfaces::RequestState::inProgress)
 				{
 					return;
 				}
 
-				if (!isMultithreaded && largeBodyHandler.isRunning())
+				if (isThreadPool)
 				{
-					state = ExecutorServer::ServiceState::skipResponse;
+					if (largeBodyHandler.isRunning())
+					{
+						state = ExecutorServer::ServiceState::skipResponse;
 
-					return;
+						return;
+					}
+					if (!this->getStream().getNetwork().isDataAvailable())
+					{
+						if (request.getRequestState() == interfaces::RequestState::waitRequest)
+						{
+							state = ExecutorServer::ServiceState::skipResponse;
+						}
+
+						return;
+					}
 				}
 
 				stream >> request;
@@ -116,11 +128,15 @@ namespace framework::serve_loop
 				break;
 
 			case framework::ExecutorServer::ServiceState::skipResponse:
+				request.setRequestState(interfaces::RequestState::waitRequest);
+
 				task = nullptr;
 
 				break;
 
 			case framework::ExecutorServer::ServiceState::error:
+				request.setRequestState(interfaces::RequestState::waitRequest);
+
 				return true;
 			}
 		}

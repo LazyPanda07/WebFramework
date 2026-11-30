@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/LazyPanda07/WebFramework/refs/heads/dev/schemas/web_framework_config_schema.json",
+  "$schema": "https://raw.githubusercontent.com/LazyPanda07/WebFramework/refs/heads/main/schemas/web_framework_config_schema.json",
   "WebServer": {
     "ip": "127.0.0.1",
     "port": 8080

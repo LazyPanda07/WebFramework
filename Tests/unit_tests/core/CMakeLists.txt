@@ -21,6 +21,7 @@ add_executable(
 	cases/Token.cpp
 	cases/WebSocketEcho.cpp
 	cases/Encoding.cpp
+	cases/OngoingRequest.cpp
 )
 
 target_include_directories(
