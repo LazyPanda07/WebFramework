@@ -26,8 +26,11 @@ namespace framework
 		
 		std::string result = temp;
 
-		deleter(temp);
-
+		if (deleter)
+		{
+			deleter(temp);
+		}
+		
 		return result;
 	}
 }
