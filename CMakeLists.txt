@@ -291,6 +291,10 @@ if (${AS_DEPENDENCY})
 
 			list(APPEND SHARED_LIBRARIES FileManager Localization Log sqlite3)
 
+			if (WIN32)
+				list(APPEND SHARED_LIBRARIES libpq)
+			endif()
+
 			foreach(SHARED_LIBRARY IN LISTS SHARED_LIBRARIES)
 				if (UNIX)
 					file(COPY ${CMAKE_INSTALL_PREFIX}/lib/lib${SHARED_LIBRARY}.so DESTINATION ${CMAKE_INSTALL_PREFIX})

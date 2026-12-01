@@ -714,7 +714,7 @@ web_framework_exception_t wf_get_route_string_parameter(http_request_t implement
 
 	typedef const char* (*getRouteStringParameter)(void* implementation, const char* routeParameterName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteStringParameter, routeParameterName, &exception);
+	*result = (char*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteStringParameter, routeParameterName, &exception);
 
 	return exception;
 }
