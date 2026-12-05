@@ -74,7 +74,7 @@ namespace framework::serve_loop
 				}
 			},
 			std::bind(serveRequest, std::ref(request), std::ref(response), std::ref(executors), std::ref(events), std::placeholders::_1),
-			[this](ExecutorServer::ServiceState& _)
+			[this](ExecutorServer::ServiceState& state)
 			{
 				if (request.getRequestState() == interfaces::RequestState::inProgress)
 				{
@@ -103,6 +103,16 @@ namespace framework::serve_loop
 
 				stream << response;
 
+				if (const char* header = request.getHeaderValue("Connection", false))
+				{
+					constexpr std::string_view close = "close";
+
+					if (header == close)
+					{
+						state = ExecutorServer::ServiceState::close;
+					}
+				}
+
 				request.setRequestState(interfaces::RequestState::waitRequest);
 			}
 		};
@@ -122,21 +132,24 @@ namespace framework::serve_loop
 		{
 			switch (serveTask(stream, request, response, resources, *task))
 			{
-			case framework::ExecutorServer::ServiceState::success:
+			case ExecutorServer::ServiceState::success:
 				task = task == lastChainTask ? nullptr : task + 1;
 
 				break;
 
-			case framework::ExecutorServer::ServiceState::skipResponse:
+			case ExecutorServer::ServiceState::skipResponse:
 				request.setRequestState(interfaces::RequestState::waitRequest);
 
 				task = nullptr;
 
 				break;
 
-			case framework::ExecutorServer::ServiceState::error:
+			case ExecutorServer::ServiceState::error:
 				request.setRequestState(interfaces::RequestState::waitRequest);
 
+				return true;
+
+			case ExecutorServer::ServiceState::close:
 				return true;
 			}
 		}
