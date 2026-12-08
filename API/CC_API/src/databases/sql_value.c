@@ -99,13 +99,13 @@ web_framework_exception_t wf_get_sql_value_double(sql_value_t implementation, do
 	return exception;
 }
 
-web_framework_exception_t wf_get_sql_value_string(sql_value_t implementation, const char** result)
+web_framework_exception_t wf_get_sql_value_string(sql_value_t implementation, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef const char* (*getSQLValueString)(void* implementation, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getSQLValueString, &exception);
+	*result = (char*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getSQLValueString, &exception);
 
 	return exception;
 }

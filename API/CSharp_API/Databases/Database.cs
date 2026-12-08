@@ -25,6 +25,13 @@ public sealed partial class Database(IntPtr implementation)
 	[LibraryImport(DLLHandler.LIBRARY_NAME)]
 	private static partial IntPtr getDatabaseFileName(IntPtr implementation, ref IntPtr exception);
 
+	/// <summary>
+	/// 
+	/// </summary>
+	/// <param name="tableName"></param>
+	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Can be empty for getting existing table</param>
+	/// <returns></returns>
+	/// <exception cref="WebFrameworkException"></exception>
 	public Table GetOrCreateTable(string tableName, string createTableQuery)
 	{
 		IntPtr exception = IntPtr.Zero;
