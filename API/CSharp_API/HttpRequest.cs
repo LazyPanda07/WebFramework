@@ -1355,7 +1355,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// caller is responsible for providing a valid SQL query that defines the desired table schema.</remarks>
 	/// <param name="databaseName">The name of the database in which to locate or create the table. Cannot be null or empty.</param>
 	/// <param name="tableName">The name of the table to retrieve or create. Cannot be null or empty.</param>
-	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Must define the table structure and be a valid
+	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Can be empty for getting existing table
 	/// SQL statement.</param>
 	/// <returns>A Table object representing the existing or newly created table in the specified database.</returns>
 	public Table GetOrCreateTable(string databaseName, string tableName, string createTableQuery)
@@ -1370,7 +1370,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// <typeparam name="T">The type of database implementation to use. Must implement the IDatabaseImplementation interface.</typeparam>
 	/// <param name="databaseName">The name of the database in which to create or retrieve the table.</param>
 	/// <param name="tableName">The name of the table to create or retrieve.</param>
-	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist.</param>
+	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Can be empty for getting existing table</param>
 	/// <returns>A Table object representing the existing or newly created table in the specified database.</returns>
 	/// <exception cref="WebFrameworkException">Thrown if an error occurs while attempting to create or retrieve the table.</exception>
 	public Table GetOrCreateTable<T>(string databaseName, string tableName, string createTableQuery) where T : IDatabaseImplementation

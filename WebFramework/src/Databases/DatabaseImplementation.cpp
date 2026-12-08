@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include <DatabaseFactory.h>
+#include <Queries/EmptyQuery.h>
 
 #include "Databases/TableImplementation.h"
 #include "Managers/DatabasesManager.h"
@@ -35,24 +36,49 @@ namespace framework
 
 	interfaces::ITable* DatabaseImplementation::getOrCreateTable(const char* tableName, const char* createTableQuery)
 	{
+		interfaces::ITable* result;
+
+		if (this->contains(tableName, &result))
+		{
+			return result;
+		}
+
 		if (database->getSupportsTables())
 		{
-			return tables.emplace_back
-			(
-				new TableImplementation
+			if (createTableQuery && strlen(createTableQuery))
+			{
+				result = tables.emplace_back
 				(
-					database::createRawTable
+					new TableImplementation
 					(
-						tableName,
-						database::CreateTableQuery(createTableQuery),
-						database.get()
+						database::createRawTable
+						(
+							tableName,
+							database::CreateTableQuery(createTableQuery),
+							database.get()
+						)
 					)
-				)
-			);
+				);
+			}
+			else
+			{
+				result = tables.emplace_back
+				(
+					new TableImplementation
+					(
+						database::createRawTable
+						(
+							tableName,
+							database::EmptyQuery(),
+							database.get()
+						)
+					)
+				);
+			}
 		}
 		else
 		{
-			return tables.emplace_back
+			result = tables.emplace_back
 			(
 				new TableImplementation
 				(
@@ -65,6 +91,8 @@ namespace framework
 				)
 			);
 		}
+
+		return result;
 	}
 
 	const char* DatabaseImplementation::getDatabaseName() const

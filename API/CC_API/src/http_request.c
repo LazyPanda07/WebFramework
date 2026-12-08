@@ -664,13 +664,13 @@ web_framework_exception_t wf_get_database_request(http_request_t implementation,
 	return exception;
 }
 
-web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, table_t* result)
+web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* databaseName, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getOrCreateTableRequest)(void* implementation, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableRequest, databaseName, implementationName, tableName, createTableQuery, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableRequest, databaseName, implementation_name, table_name, create_table_query, &exception);
 
 	return exception;
 }

@@ -1759,6 +1759,8 @@ TableObject getOrCreateTableTaskExecutorContext(TaskExecutorContextObject taskEx
 {
 	try
 	{
+		// TODO: check when databases destroyed
+
 		framework::task_broker::TaskExecutor::TaskExecutorContext& context = *static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext);
 
 		return context.databases.emplace_back

@@ -341,6 +341,14 @@ namespace framework
 		template<DatabaseImplementation T = DefaultDatabase>
 		Database getDatabase(std::string_view databaseName) const;
 
+		/**
+		 * @brief 
+		 * @tparam T 
+		 * @param databaseName 
+		 * @param tableName 
+		 * @param createTableQuery Can be empty for getting existing table
+		 * @return 
+		 */
 		template<DatabaseImplementation T = DefaultDatabase>
 		Table getOrCreateTable(std::string_view databaseName, std::string_view tableName, std::string_view createTableQuery);
 
