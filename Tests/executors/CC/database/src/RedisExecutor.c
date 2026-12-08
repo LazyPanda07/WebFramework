@@ -111,7 +111,7 @@ void redisCallback(const char** columnNames, const sql_value_t* columnValues, si
 
 	if (type == STRING_TYPE)
 	{
-		const char* result;
+		char* result;
 
 		wf_get_sql_value_string(columnValues[0], &result);
 
