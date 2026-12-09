@@ -243,7 +243,7 @@ std::string ForFunction::call(const json::JsonObject& arguments)
 		step = forField["step"].get<int64_t>();
 	}
 
-	json::JsonObject wrapper;
+	json::JsonObject wrapper(arguments);
 	json::JsonObject& repeatableFunctionData = wrapper["@" + functionName];
 
 	for (int64_t i = start; i < end; i += step)
