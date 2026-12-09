@@ -80,7 +80,7 @@ namespace framework
 			{
 				if (binaryAsset.is<std::string>())
 				{
-					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPath, threadPool, binaryAsset.get<std::string>(), true);
+					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPaths, threadPool, binaryAsset.get<std::string>(), true);
 
 					if (Log::isValid())
 					{
@@ -94,7 +94,7 @@ namespace framework
 
 					binaryAsset.tryGet<bool>(json_settings::fullyLoadKey, fullyLoad);
 
-					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPath, threadPool, path, fullyLoad);
+					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPaths, threadPool, path, fullyLoad);
 
 					if (Log::isValid())
 					{
@@ -126,7 +126,7 @@ namespace framework
 	}
 
 	ResourceExecutor::ResourceExecutor(const json::JsonParser& configuration, const utility::AdditionalServerSettings& additionalSettings, std::shared_ptr<threading::ThreadPool> threadPool) :
-		defaultAssetProvider(additionalSettings.assetsPath, threadPool),
+		defaultAssetProvider(additionalSettings.assetsPaths, threadPool),
 		wfdpRenderer(additionalSettings.templatesPath, additionalSettings.dynamicFunctionValidation),
 #ifdef NDEBUG
 		enableExceptionMessages(false)
@@ -136,9 +136,12 @@ namespace framework
 	{
 		file_manager::FileManager::getInstance().getCache().setCacheSize(additionalSettings.cachingSize);
 
-		if (!std::filesystem::exists(additionalSettings.assetsPath))
+		for (const std::filesystem::path& assetsPath : additionalSettings.assetsPaths)
 		{
-			std::filesystem::create_directories(additionalSettings.assetsPath);
+			if (!std::filesystem::exists(assetsPath))
+			{
+				std::filesystem::create_directories(assetsPath);
+			}
 		}
 
 		if (!std::filesystem::exists(wfdpRenderer.getPathToTemplates()))

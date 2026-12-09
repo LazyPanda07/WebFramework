@@ -19,20 +19,28 @@ namespace framework::utility
 	AdditionalServerSettings AdditionalServerSettings::createSettings(const json::JsonParser& parser, const std::filesystem::path& basePath)
 	{
 		AdditionalServerSettings result;
-		std::string value;
 
 		parser.tryGet<size_t>(json_settings::largeBodySizeThresholdKey, result.largeBodySizeThreshold);
 		parser.tryGet<size_t>(json_settings::largeBodyPacketSizeKey, result.largeBodyPacketSize);
 		parser.tryGet<uint64_t>(json_settings::cachingSize, result.cachingSize);
 
-		if (parser.tryGet<std::string>(json_settings::assetsPathKey, value))
+		if (std::string value; parser.tryGet<std::string>(json_settings::assetsPathKey, value))
 		{
 			std::filesystem::path temp(value);
 
-			result.assetsPath = temp.is_absolute() ? temp : (basePath / temp);
+			result.assetsPaths.emplace_back(temp.is_absolute() ? temp : (basePath / temp));
+		}
+		else if (std::vector<json::JsonObject> paths; parser.tryGet<std::vector<json::JsonObject>>(json_settings::assetsPathKey, paths))
+		{
+			for (const json::JsonObject& path : paths)
+			{
+				std::filesystem::path temp(path.get<std::string>());
+
+				result.assetsPaths.emplace_back(temp.is_absolute() ? temp : (basePath / temp));
+			}
 		}
 
-		if (parser.tryGet<std::string>(json_settings::templatesPathKey, value))
+		if (std::string value; parser.tryGet<std::string>(json_settings::templatesPathKey, value))
 		{
 			std::filesystem::path temp(value);
 

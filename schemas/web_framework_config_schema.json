@@ -171,8 +171,18 @@
           }
         },
         "assetsPath": {
-          "type": "string",
-          "description": "Path to web server assets(*.html, *.css, *.wfdp, *.md, ...)"
+          "description": "Path to web server assets(*.html, *.css, *.wfdp, *.md, ...)",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
         },
         "templatesPath": {
           "type": "string",

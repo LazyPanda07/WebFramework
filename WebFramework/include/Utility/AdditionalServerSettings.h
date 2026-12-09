@@ -15,7 +15,7 @@ namespace framework::utility
 		std::vector<std::string> userAgentFilter;
 		size_t largeBodySizeThreshold;
 		size_t largeBodyPacketSize;
-		std::filesystem::path assetsPath;
+		std::vector<std::filesystem::path> assetsPaths;
 		std::filesystem::path templatesPath;
 		uint64_t cachingSize;
 		bool dynamicFunctionValidation;

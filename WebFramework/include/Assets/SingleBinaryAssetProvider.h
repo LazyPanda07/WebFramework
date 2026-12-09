@@ -9,10 +9,11 @@ namespace framework::asset
 	class SingleBinaryAssetProvider : public AssetProvider
 	{
 	private:
-		SingleBinaryAsset asset;
+		std::vector<SingleBinaryAsset> assets;
+		std::vector<std::filesystem::path> paths;
 
 	public:
-		SingleBinaryAssetProvider(const std::filesystem::path assetsPath, std::shared_ptr<threading::ThreadPool> threadPool, const std::filesystem::path& binaryAssetPath, bool fullyLoad);
+		SingleBinaryAssetProvider(const std::vector<std::filesystem::path>& assetsPaths, std::shared_ptr<threading::ThreadPool> threadPool, const std::filesystem::path& binaryAssetPath, bool fullyLoad);
 
 		bool exists(const std::filesystem::path& filePath) const override;
 
@@ -20,7 +21,7 @@ namespace framework::asset
 
 		std::unique_ptr<std::istream> getAssetStream(std::string_view filePath) override;
 
-		const std::filesystem::path& getPathToAsset() const override;
+		const std::vector<std::filesystem::path>& getPathsToAssets() const override;
 
 		~SingleBinaryAssetProvider() = default;
 	};
