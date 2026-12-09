@@ -54,3 +54,14 @@ web_framework_exception_t wf_create_jwt_with_context(json_object_t* data, int64_
 
 	return exception;
 }
+
+web_framework_exception_t wf_get_supported_features(web_framework_string_t* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef void* (*getSupportedFeatures)(void** exception);
+
+	*result = CALL_WEB_FRAMEWORK_FUNCTION(getSupportedFeatures, &exception);
+
+	return exception;
+}

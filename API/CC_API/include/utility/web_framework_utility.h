@@ -51,3 +51,10 @@ web_framework_exception_t wf_create_jwt_with_string(json_object_t* data, int64_t
  * @return Error if occurred
  */
 web_framework_exception_t wf_create_jwt_with_context(json_object_t* data, int64_t expiration_time_in_minutes, web_framework_t framework_instance, web_framework_string_t* result);
+
+/**
+ * @brief Get list of all supported optional features
+ * @param result List with supported features. Must point to a valid web_framework_string_t. Delete with wf_delete_string function
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_get_supported_features(web_framework_string_t* result);

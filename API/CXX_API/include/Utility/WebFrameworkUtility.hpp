@@ -14,17 +14,17 @@ namespace framework::utility
 	{
 		/**
 		 * @brief Generate UUID in format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-		 * @return 
+		 * @return
 		 */
 		std::string generateUuid();
 	}
-	
+
 	namespace encoding
 	{
 		/**
 		 * @brief Generate SHA256 hash
 		 * @param data Data
-		 * @return 
+		 * @return
 		 */
 		std::string generateSha256(std::string_view data);
 	}
@@ -33,9 +33,9 @@ namespace framework::utility
 	{
 		/**
 		 * @brief Helper function for SqlValue
-		 * @tparam ...Args 
-		 * @param ...args 
-		 * @return 
+		 * @tparam ...Args
+		 * @param ...args
+		 * @return
 		 */
 		template<typename... Args>
 		std::array<SqlValue, sizeof...(Args)> makeSqlValues(Args&&... args);
@@ -57,6 +57,12 @@ namespace framework::utility
 	 * @param prefixPath Optional Prefix path relative to assets directory
 	 */
 	void generateBinaryAssetFile(const std::filesystem::path& directoryPath, const std::filesystem::path& outputPath, void(*progressCallback)(float progress, const char* assetPath, void* data) = nullptr, void* data = nullptr, const std::string& prefixPath = "");
+
+	/**
+	 * @brief Get list of all supported optional features
+	 * @return
+	 */
+	std::string getSupportedFeatures();
 }
 
 namespace framework::utility
@@ -118,7 +124,7 @@ namespace framework::utility
 			void* exception = nullptr;
 			DllHandler& instance = DllHandler::getInstance();
 
-			void* result = instance.CALL_WEB_FRAMEWORK_FUNCTION(createJwtWithString, data.implementation, expirationTime.count(), jwtSecretVariableName.data(), & exception);
+			void* result = instance.CALL_WEB_FRAMEWORK_FUNCTION(createJwtWithString, data.implementation, expirationTime.count(), jwtSecretVariableName.data(), &exception);
 
 			if (exception)
 			{
@@ -166,5 +172,21 @@ namespace framework::utility
 		{
 			throw exceptions::WebFrameworkException(exception);
 		}
+	}
+
+	inline std::string getSupportedFeatures()
+	{
+		using getSupportedFeatures = void* (*)(void** exception);
+		void* exception = nullptr;
+		DllHandler& instance = DllHandler::getInstance();
+
+		void* result = instance.CALL_WEB_FRAMEWORK_FUNCTION(getSupportedFeatures, &exception);
+
+		if (exception)
+		{
+			throw exceptions::WebFrameworkException(exception);
+		}
+
+		return instance.getString(result);
 	}
 }

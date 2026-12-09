@@ -221,6 +221,8 @@ namespace registrar
 			"data"_a, "expiration_time_in_minutes"_a, "framework_instance"_a
 		);
 
+		m.def("get_supported_features", &framework::utility::getSupportedFeatures);
+
 		py::register_exception<framework::exceptions::WebFrameworkException>(m, "WebFrameworkException");
 	}
 

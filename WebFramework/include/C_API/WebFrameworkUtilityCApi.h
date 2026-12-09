@@ -317,6 +317,8 @@ EXPORT String createJwtWithString(JsonObject data, int64_t expirationTimeInMinut
 
 EXPORT String createJwtWithContext(JsonObject data, int64_t expirationTimeInMinutes, WebFramework frameworkInstance, Exception* exception);
 
+EXPORT String getSupportedFeatures(Exception* exception);
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 EXPORT void deleteWebFrameworkJsonObject(JsonObject object);

@@ -1,8 +1,9 @@
 ﻿namespace Framework.Utility;
 
+using Framework.Exceptions;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
-using Framework.Exceptions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 public static partial class WebFrameworkUtility
 {
@@ -32,6 +33,9 @@ public static partial class WebFrameworkUtility
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME)]
 	private static partial IntPtr createJwtWithContext(IntPtr data, long expirationTimeInMinutes, IntPtr frameworkInstance, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial IntPtr getSupportedFeatures(ref IntPtr exception);
 
 	private static string GetStringData(IntPtr stringImplementation)
 	{
@@ -157,6 +161,23 @@ public static partial class WebFrameworkUtility
 		}
 
 		deleteWebFrameworkJsonParser(jsonParser);
+
+		return GetStringData(result);
+	}
+
+	/// <summary>
+	/// Get list of all supported optional features
+	/// </summary>
+	/// <returns></returns>
+	public static string GetSupportedFeatures()
+	{
+		IntPtr exception = IntPtr.Zero;
+		IntPtr result = getSupportedFeatures(ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
 
 		return GetStringData(result);
 	}
