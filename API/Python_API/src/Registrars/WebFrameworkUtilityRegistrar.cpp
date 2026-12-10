@@ -237,6 +237,8 @@ namespace registrar
 			.def("get_file_name", &framework::Multipart::getFileName);
 
 		py::class_<framework::LargeData>(m, "LargeData")
+			.def("data", [](const framework::LargeData& self) { return py::bytes(self.dataPart); })
+			.def("last", [](const framework::LargeData& self) { return self.isLastPacket; })
 			.def("__iter__", [](const framework::LargeData& self) { return py::iter(py::make_tuple(py::bytes(self.dataPart), self.isLastPacket)); })
 			.def("__len__", [](const framework::LargeData& self) { return 2; });
 

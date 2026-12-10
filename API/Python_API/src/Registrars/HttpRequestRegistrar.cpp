@@ -153,6 +153,22 @@ file_name : str
 				}
 			)
 			.def("get_chunks", &framework::HttpRequest::getChunks)
+			.def
+			(
+				"get_chunks_as_bytes",
+				[](const framework::HttpRequest& self) -> std::vector<py::bytes>
+				{
+					const std::vector<std::string>& chunks = self.getChunks();
+					std::vector<py::bytes> result;
+
+					for (std::string_view chunk : chunks)
+					{
+						result.emplace_back(chunk);
+					}
+
+					return result;
+				}
+			)
 			.def("get_raw_request", &framework::HttpRequest::getRawRequest)
 			.def("get_client_ip_v4", &framework::HttpRequest::getClientIpV4)
 			.def("get_server_ip_v4", &framework::HttpRequest::getServerIpV4)
