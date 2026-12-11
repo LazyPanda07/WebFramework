@@ -8,7 +8,7 @@ namespace csharp_test
 		{
 			WebFramework server = new("config.json");
 
-			server.Start(true, () => File.Create("start.txt"));
+			server.Start(true, (ushort port) => File.Create("start.txt"));
 		}
 	}
 }

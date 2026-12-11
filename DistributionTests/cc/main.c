@@ -3,7 +3,7 @@
 
 #include "import.h"
 
-void onStart()
+void on_start(uint16_t port)
 {
 	FILE* file = fopen("start.txt", "w");
 
@@ -38,7 +38,7 @@ int main(int argc, char** argv)
 		return -1;
 	}
 
-	exception = wf_start_web_framework_server(server, true, onStart);
+	exception = wf_start_web_framework_server(server, true, &on_start);
 
 	if (exception)
 	{

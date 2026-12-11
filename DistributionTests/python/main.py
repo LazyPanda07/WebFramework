@@ -1,7 +1,7 @@
 from web_framework_api import *
 
 
-def on_start():
+def on_start(port: int):
     with open("start.txt", "w") as file:
         file.write("Server is running")
 
