@@ -10,7 +10,7 @@ on:
   
 
 env:
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.3
   PYTHON_VERSION: 3.15
 
 
@@ -669,7 +669,7 @@ jobs:
     
     - name: Setup release version variable
       shell: pwsh
-      run: echo "VERSION=$($($($(Select-String -Path .\WebFramework\include\Framework\WebFramework.h -Pattern version) -split '( = )')[3].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
+      run: echo "VERSION=$($($($(Select-String -Path .\WebFramework\include\Framework\WebFramework.h -Pattern version) -split '( = )')[4].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
 
     - name: Download artifacts
       uses: actions/download-artifact@v6
