@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Xml.Linq;
 
 public enum RequestState : byte
 {
@@ -341,16 +342,37 @@ public sealed partial class HttpRequest(nint implementation)
 	/// <exception cref="WebFrameworkException">Thrown if an error occurs while retrieving the HTTP request body.</exception>
 	public string GetHttpBody()
 	{
+		return GetHttpBody<string>();
+	}
+
+	public T GetHttpBody<T>() where T : class
+	{
+		static byte[] getBytes(IntPtr body, int bodySize)
+		{
+			byte[] result = new byte[bodySize];
+
+			Marshal.Copy(body, result, 0, bodySize);
+
+			return result;
+		}
+
 		IntPtr exception = IntPtr.Zero;
 		nuint bodySize = 0;
-		IntPtr result = getBody(implementation, ref bodySize, ref exception);
+		IntPtr body = getBody(implementation, ref bodySize, ref exception);
 
 		if (exception != IntPtr.Zero)
 		{
 			throw new WebFrameworkException(exception);
 		}
 
-		return Marshal.PtrToStringUTF8(result, (int)bodySize);
+		object result = typeof(T) switch
+		{
+			Type t when t == typeof(string) => Marshal.PtrToStringUTF8(body, (int)bodySize),
+			Type t when t == typeof(byte[]) => getBytes(body, (int)bodySize),
+			_ => throw new InvalidOperationException($"Wrong parameter type: {typeof(T).Name}. Only supports string, byte[]")
+		};
+
+		return (T)result;
 	}
 
 	/// <summary>
