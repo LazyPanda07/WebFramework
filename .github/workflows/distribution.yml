@@ -485,6 +485,11 @@ jobs:
         rm -rf deploy_deb_package
         rm -rf dev_deb_package
         
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install apt-utils
+
     - name: Import GPG key
       uses: crazy-max/ghaction-import-gpg@v6
       with:
