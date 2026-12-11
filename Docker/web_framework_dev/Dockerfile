@@ -4,13 +4,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV ANDROID_VERSION=android-36
 ENV SDK_INSTALL_NAME=platforms;android-36
 ENV BUILD_TOOLS_NAME=build-tools;36.0.0
-ENV FLUTTER_VERSION=3.44.4
+ENV FLUTTER_VERSION=3.50.3
 ENV FLUTTER_PATH=/opt/flutter
 ENV FLUTTER_BIN_PATH=${FLUTTER_PATH}/bin
 
 RUN apt update
 RUN apt install -y cmake build-essential git uuid-dev curl bash gpg sudo wget unzip zip openjdk-21-jdk software-properties-common
-RUN apt install -y dotnet-sdk-10.0 python3 python3-venv libpython3
+RUN apt install -y dotnet-sdk-10.0 python3 python3-venv libpython3.14
 
 RUN wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O tools.zip
 RUN unzip tools.zip
@@ -34,4 +34,4 @@ RUN curl -s --compressed -o /etc/apt/sources.list.d/web_framework.list "https://
 RUN apt update
 
 # Update version
-RUN apt install -y web-framework-dev=3.4.2
+RUN apt install -y web-framework-dev=3.5.0

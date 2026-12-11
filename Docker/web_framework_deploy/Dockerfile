@@ -8,7 +8,7 @@ RUN mkdir -p web_framework_server/build
 WORKDIR /web_framework_server/build
 
 # Update version
-RUN cmake -DCMAKE_INSTALL_PREFIX=bin -DWEB_FRAMEWORK_TAG=v3.4.2 -G "Ninja" ..
+RUN cmake -DCMAKE_INSTALL_PREFIX=bin -DWEB_FRAMEWORK_TAG=v3.5.0 -G "Ninja" ..
 RUN cmake --build .
 RUN cmake --install .
 RUN mkdir /opt/web_framework_server && cp /web_framework_server/build/bin/web_framework_server /opt/web_framework_server
@@ -20,11 +20,11 @@ RUN rm -rf web_framework_server
 FROM ubuntu:26.04 AS deploy
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV LD_LIBRARY_PATH="/usr/lib/dotnet/host/fxr/10.0.4":${LD_LIBRARY_PATH}
+ENV LD_LIBRARY_PATH="/usr/lib/dotnet/host/fxr/10.0.16"
 
 RUN apt update
 RUN apt install -y curl bash gpg sudo dotnet-sdk-10.0 software-properties-common
-RUN apt install -y python3 python3-venv libpython3
+RUN apt install -y python3 python3-venv libpython3.14
 
 COPY --from=build /opt/web_framework_server /opt/web_framework_server
 
@@ -33,7 +33,7 @@ RUN curl -s --compressed -o /etc/apt/sources.list.d/web_framework.list "https://
 RUN apt update
 
 # Update version
-RUN apt install -y web-framework=3.4.2
+RUN apt install -y web-framework=3.5.0
 
 WORKDIR /opt/web_framework_server
 

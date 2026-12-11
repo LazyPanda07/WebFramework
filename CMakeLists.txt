@@ -32,7 +32,7 @@ option(WITH_ZLIB "Build with zlib" ON)
 option(WITH_BROTLI "Build with brotli" ON)
 option(AS_DEPENDENCY "Change install paths for FetchContent or add_subdirectory usage" OFF)
 
-project(WebFramework VERSION 3.4.2)
+project(WebFramework VERSION 3.5.0)
 
 set(SHARED_LIBRARY_PROJECT_NAME ${PROJECT_NAME})
 

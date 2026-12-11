@@ -141,7 +141,7 @@ namespace framework
 {
 	inline constexpr std::string_view WebFramework::getVersion()
 	{
-		constexpr std::string_view version = "3.4.2";
+		constexpr std::string_view version = "3.5.0";
 
 		return version;
 	}

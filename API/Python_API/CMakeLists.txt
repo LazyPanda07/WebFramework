@@ -32,7 +32,7 @@ if (UNIX)
 	add_definitions(-D__LINUX__)
 endif(UNIX)
 
-project(web_framework_api VERSION 3.4.2)
+project(web_framework_api VERSION 3.5.0)
 
 if (UNIX)
     add_definitions(-D__LINUX__)

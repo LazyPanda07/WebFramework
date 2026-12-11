@@ -17,9 +17,9 @@
     <PackageTags>web;server;framework</PackageTags>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
-    <AssemblyVersion>3.4.2</AssemblyVersion>
-    <FileVersion>3.4.2</FileVersion>
-    <Version>3.4.2</Version>
+    <AssemblyVersion>3.5.0</AssemblyVersion>
+    <FileVersion>3.5.0</FileVersion>
+    <Version>3.5.0</Version>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
