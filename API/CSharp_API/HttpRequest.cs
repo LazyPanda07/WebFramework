@@ -9,6 +9,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+public enum RequestState : byte
+{
+	inProgress = 1,
+	Complete = 2
+}
+
 public sealed partial class HttpRequest(nint implementation)
 {
 	internal readonly IntPtr implementation = implementation;
@@ -85,6 +91,12 @@ public sealed partial class HttpRequest(nint implementation)
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial void setAttribute(IntPtr implementation, string name, string value, ref IntPtr exception);
 
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial void setRequestState(IntPtr implementation, RequestState state, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial RequestState getRequestState(IntPtr implementation, ref IntPtr exception);
+
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial IntPtr getAttribute(IntPtr implementation, string name, ref IntPtr exception);
 
@@ -110,7 +122,10 @@ public sealed partial class HttpRequest(nint implementation)
 	private static partial ushort getClientPort(IntPtr implementation, ref IntPtr exception);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME)]
-	private static partial ushort getServerPort(IntPtr implementation, ref IntPtr exception);
+	private static partial ushort getServerPort(IntPtr implementation, UInt64 index, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial ushort getCurrentPort(IntPtr implementation, ref IntPtr exception);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial void registerDynamicFunctionClass(IntPtr implementation, string functionName, string apiType, IntPtr functionClassName, ref IntPtr exception);
@@ -172,6 +187,9 @@ public sealed partial class HttpRequest(nint implementation)
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial IntPtr getOrCreateDatabaseRequest(IntPtr implementation, string databaseName, string implementationName, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	private static partial IntPtr constructDatabaseRequest(IntPtr implementation, string databaseName, string constructData, string implementationName, ref IntPtr exception);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial IntPtr getDatabaseRequest(IntPtr implementation, string databaseName, string implementationName, ref IntPtr exception);
@@ -353,6 +371,18 @@ public sealed partial class HttpRequest(nint implementation)
 		}
 	}
 
+	public void SetRequestState(RequestState state)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		setRequestState(implementation, state, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+	}
+
 	/// <summary>
 	/// Retrieves the value of the specified HTTP attribute by name.
 	/// </summary>
@@ -502,10 +532,29 @@ public sealed partial class HttpRequest(nint implementation)
 		return result;
 	}
 
-	public ushort GetServerPort()
+	/// <summary>
+	/// 
+	/// </summary>
+	/// <param name="index">Port index from config or 0 if port is single value</param>
+	/// <returns></returns>
+	/// <exception cref="WebFrameworkException"></exception>
+	public ushort GetServerPort(int index = 0)
 	{
 		IntPtr exception = IntPtr.Zero;
-		ushort result = getServerPort(implementation, ref exception);
+		ushort result = getServerPort(implementation, (ulong)index, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	public ushort GetCurrentPort()
+	{
+		IntPtr exception = IntPtr.Zero;
+		ushort result = getCurrentPort(implementation, ref exception);
 
 		if (exception != IntPtr.Zero)
 		{
@@ -948,6 +997,20 @@ public sealed partial class HttpRequest(nint implementation)
 		return result;
 	}
 
+	public RequestState GetRequest()
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		RequestState result = getRequestState(implementation, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
 	/// <summary>
 	/// Send file from assets
 	/// </summary>
@@ -1229,6 +1292,27 @@ public sealed partial class HttpRequest(nint implementation)
 	}
 
 	/// <summary>
+	/// Always create a new database instance
+	/// </summary>
+	/// <typeparam name="T">The type of the database implementation to use. Must implement the IDatabaseImplementation interface.</typeparam>
+	/// <param name="databaseName">The name of the database to retrieve or create. This value cannot be null or empty.</param>
+	/// <param name="constructData">Connect string or other construction data for database.</param>
+	/// <returns>A Database instance representing the created or retrieved database.</returns>
+	/// <exception cref="WebFrameworkException">Thrown if an error occurs while attempting to get or create the database.</exception>
+	public Database ConstructDatabase<T>(string databaseName, string constructData) where T : IDatabaseImplementation
+	{
+		IntPtr exception = IntPtr.Zero;
+		IntPtr result = constructDatabaseRequest(implementation, databaseName, constructData, T.ImplementationName, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return new(result);
+	}
+
+	/// <summary>
 	/// Retrieves the database instance associated with the specified database name.
 	/// </summary>
 	/// <remarks>Ensure that the database name provided is valid and corresponds to an existing database.</remarks>
@@ -1271,8 +1355,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// caller is responsible for providing a valid SQL query that defines the desired table schema.</remarks>
 	/// <param name="databaseName">The name of the database in which to locate or create the table. Cannot be null or empty.</param>
 	/// <param name="tableName">The name of the table to retrieve or create. Cannot be null or empty.</param>
-	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Must define the table structure and be a valid
-	/// SQL statement.</param>
+	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Can be empty for getting existing table</param>
 	/// <returns>A Table object representing the existing or newly created table in the specified database.</returns>
 	public Table GetOrCreateTable(string databaseName, string tableName, string createTableQuery)
 	{
@@ -1286,7 +1369,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// <typeparam name="T">The type of database implementation to use. Must implement the IDatabaseImplementation interface.</typeparam>
 	/// <param name="databaseName">The name of the database in which to create or retrieve the table.</param>
 	/// <param name="tableName">The name of the table to create or retrieve.</param>
-	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist.</param>
+	/// <param name="createTableQuery">The SQL query used to create the table if it does not already exist. Can be empty for getting existing table</param>
 	/// <returns>A Table object representing the existing or newly created table in the specified database.</returns>
 	/// <exception cref="WebFrameworkException">Thrown if an error occurs while attempting to create or retrieve the table.</exception>
 	public Table GetOrCreateTable<T>(string databaseName, string tableName, string createTableQuery) where T : IDatabaseImplementation

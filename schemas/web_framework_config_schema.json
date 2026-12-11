@@ -14,10 +14,22 @@
           "pattern": "^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))$"
         },
         "port": {
-          "type": "integer",
           "description": "Server port",
-          "minimum": 0,
-          "maximum": 65535
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            }
+          ]
         },
         "timeout": {
           "type": "integer",
@@ -159,8 +171,18 @@
           }
         },
         "assetsPath": {
-          "type": "string",
-          "description": "Path to web server assets(*.html, *.css, *.wfdp, *.md, ...)"
+          "description": "Path to web server assets(*.html, *.css, *.wfdp, *.md, ...)",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
         },
         "templatesPath": {
           "type": "string",
@@ -195,13 +217,13 @@
           "oneOf": [
             {
               "type": "string",
-              "enum": [ "sqlite", "redis" ]
+              "enum": [ "sqlite", "postgres", "redis" ]
             },
             {
               "type": "array",
               "items": {
                 "type": "string",
-                "enum": [ "sqlite", "redis" ]
+                "enum": [ "sqlite", "postgres", "redis" ]
               }
             }
           ]
@@ -253,6 +275,13 @@
             "pathToKey": {
               "type": "string",
               "description": "Path to HTTPS key"
+            },
+            "httpsPorts": {
+              "type": "array",
+              "description": "Optional list of explicit ports with HTTPS support. By default works on all ports from WebServer",
+              "items": {
+                "type": "integer"
+              }
             }
           },
           "required": [ "useHTTPS", "pathToCertificate", "pathToKey" ]
@@ -348,7 +377,7 @@
                   "name": {
                     "type": "string",
                     "description": "Task broker name",
-                    "enum": [ "sqlite", "redis" ]
+                    "enum": [ "sqlite", "postgres", "redis" ]
                   },
                   "settings": {
                     "type": "object",

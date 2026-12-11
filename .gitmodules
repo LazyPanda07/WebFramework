@@ -4,9 +4,6 @@
 [submodule "BaseTCPServer"]
 	path = BaseTCPServer
 	url = https://github.com/LazyPanda07/BaseTCPServer.git
-[submodule "INIParser"]
-	path = INIParser
-	url = https://github.com/LazyPanda07/INIParser.git
 [submodule "SHA256"]
 	path = SHA256
 	url = https://github.com/LazyPanda07/SHA256.git
@@ -19,6 +16,7 @@
 [submodule "Localization"]
 	path = Localization
 	url = https://github.com/LazyPanda07/Localization.git
+	branch = main
 [submodule "FileManager"]
 	path = FileManager
 	url = https://github.com/LazyPanda07/FileManager.git

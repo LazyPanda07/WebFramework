@@ -20,6 +20,8 @@ add_executable(
 	cases/Redis.cpp
 	cases/Token.cpp
 	cases/WebSocketEcho.cpp
+	cases/Encoding.cpp
+	cases/OngoingRequest.cpp
 )
 
 target_include_directories(
@@ -46,6 +48,14 @@ target_link_libraries(
 
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
 
+if (UNIX)
+	set_target_properties(
+		${PROJECT_NAME} PROPERTIES
+		BUILD_RPATH  "$ORIGIN"
+		INSTALL_RPATH "$ORIGIN"
+	)
+endif()
+
 add_custom_command(
 	TARGET ${PROJECT_NAME} POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -60,7 +70,7 @@ if (${CC_API})
 	add_test(NAME ${PROJECT_NAME} COMMAND Core --server_config multi_threaded_config.json --run_arguments CC_Server WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX})
 elseif(${CXX_API})
 	add_test(NAME CXX_API_TEST COMMAND CXX_API_TESTS WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX})
-	add_test(NAME ${PROJECT_NAME} COMMAND Core --server_config multi_threaded_config.json --run_arguments Server WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX})
+	add_test(NAME ${PROJECT_NAME} COMMAND Core --server_config thread_pool_config.json --run_arguments Server WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX})
 elseif (${PYTHON_API})
 	if (UNIX)
 		add_test(NAME PYTHON_API_TEST COMMAND python3 api_test.py WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX})

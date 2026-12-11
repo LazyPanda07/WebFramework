@@ -20,7 +20,8 @@ namespace framework
 		{
 			success,
 			skipResponse,
-			error
+			error,
+			close
 		};
 
 	protected:

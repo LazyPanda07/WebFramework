@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 #include "IHttpResponse.h"
 
 #include "DatabaseInterfaces/IDatabase.h"
@@ -61,6 +63,13 @@ namespace framework::interfaces
 		}
 
 		~CExceptionData() = default;
+	};
+
+	enum RequestState : uint8_t
+	{
+		waitRequest,
+		inProgress,
+		complete
 	};
 
 	// Also update CXX_API
@@ -154,7 +163,9 @@ namespace framework::interfaces
 
 		virtual uint16_t getClientPort() const = 0;
 
-		virtual uint16_t getServerPort() const = 0;
+		virtual uint16_t getServerPort(uint64_t index) const = 0;
+
+		virtual uint16_t getCurrentPort() const = 0;
 
 		virtual const char* getRouteStringParameter(const char* routeParameterName) const = 0;
 
@@ -168,7 +179,13 @@ namespace framework::interfaces
 
 		virtual void* getWebFrameworkInstance() const = 0;
 
+		virtual void setRequestState(RequestState state) = 0;
+
+		virtual RequestState getRequestState() const = 0;
+
 		virtual IDatabase* getOrCreateDatabase(const char* databaseName, const char* databaseImplementationName) = 0;
+
+		virtual IDatabase* constructDatabase(const char* databaseName, const char* constructData, const char* databaseImplementationName) = 0;
 
 		virtual IDatabase* getDatabase(const char* databaseName, const char* databaseImplementationName) const = 0;
 

@@ -2,6 +2,8 @@
 
 #include <filesystem>
 #include <utility>
+#include <array>
+#include <string>
 #include <vector>
 #include <format>
 #include <fstream>
@@ -28,10 +30,25 @@ namespace framework::utility
 
 	class DllHandler
 	{
+	public:
+		static inline constexpr std::array<std::string_view, 4> baseLibraryNames =
+		{
+			"FileManager",
+			"Localization",
+			"Log",
+			"sqlite3"
+		};
+
+		static inline constexpr std::array<std::string_view, 1> windowsOnlyLibraryNames =
+		{
+			"libpq"
+		};
+
 	private:
 		static inline std::unique_ptr<DllHandler> instance;
 
 	private:
+		std::vector<HMODULE> dependencies;
 		HMODULE handle;
 
 	private:
@@ -121,7 +138,32 @@ namespace framework::utility
 				return std::format("{}{}{}{}", absolutePath.string(), prefix, fileName, extension);
 			};
 
-		std::filesystem::path realPath = makePathToDLL(pathToDLL.empty() ? "WebFramework" : std::filesystem::absolute(pathToDLL));
+		
+
+		std::filesystem::path realPath;
+
+		if (pathToDLL.empty())
+		{
+#ifdef __LINUX__
+			if (std::filesystem::exists(std::filesystem::current_path() / "libWebFramework.so"))
+			{
+				realPath = makePathToDLL("./WebFramework");
+			}
+#else
+			if (std::filesystem::exists(std::filesystem::current_path() / "WebFramework.dll"))
+			{
+				realPath = makePathToDLL(".\\WebFramework");
+			}
+#endif
+			else
+			{
+				realPath = makePathToDLL("WebFramework");
+			}
+		}
+		else
+		{
+			realPath = makePathToDLL(pathToDLL);
+		}
 
 		if (realPath.is_absolute() && !std::filesystem::exists(realPath))
 		{
@@ -142,9 +184,9 @@ namespace framework::utility
 		if (!handle)
 		{
 #ifdef __LINUX__
-			throw std::runtime_error(std::format("Can't load {} or its dependencies", pathToDLL.string()));
+			throw std::runtime_error(std::format("Can't load {} or its dependencies, dlerror: {}", pathToDLL.string(), dlerror()));
 #else
-			throw std::runtime_error(std::format("GetLastError(): {}", GetLastError()));
+			throw std::runtime_error(std::format("Can't load {} or its dependencies, GetLastError(): {}", pathToDLL.string(), GetLastError()));
 #endif
 		}
 	}

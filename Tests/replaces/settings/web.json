@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/LazyPanda07/WebFramework/refs/heads/main/schemas/executors_schema.json",
   "HelloExecutor": {
     "route": "",
     "loadType": "initialization",
@@ -9,12 +10,12 @@
     "webSocketExecutorName": "WebSocketEcho"
   },
   "CRUDExecutor": {
-    "route": "database",
+    "route": "database/{string:databaseImplementation}",
     "loadType": "initialization",
     "api": "{API_TYPE}"
   },
   "MultiUserExecutor": {
-    "route": "multi_user_database",
+    "route": "multi_user_database/{string:databaseImplementation}",
     "loadType": "dynamic",
     "api": "{API_TYPE}"
   },
@@ -72,6 +73,11 @@
   "TokenGiverExecutor": {
     "route": "get_token",
     "loadType": "initialization",
+    "api": "{API_TYPE}"
+  },
+  "OngoingRequestExecutor": {
+    "route": "ongoing_request",
+    "loadType": "dynamic",
     "api": "{API_TYPE}"
   }
 }

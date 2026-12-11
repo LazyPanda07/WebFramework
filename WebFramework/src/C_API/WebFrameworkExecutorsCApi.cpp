@@ -504,11 +504,33 @@ uint16_t getClientPort(HttpRequestObject request, Exception* exception)
 	return 0;
 }
 
-uint16_t getServerPort(HttpRequestObject request, Exception* exception)
+uint16_t getServerPort(HttpRequestObject request, uint64_t index, Exception* exception)
 {
 	try
 	{
-		return static_cast<framework::interfaces::IHttpRequest*>(request)->getServerPort();
+		return static_cast<framework::interfaces::IHttpRequest*>(request)->getServerPort(index);
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return 0;
+}
+
+uint16_t getCurrentPort(HttpRequestObject request, Exception* exception)
+{
+	try
+	{
+		return static_cast<framework::interfaces::IHttpRequest*>(request)->getCurrentPort();
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1043,6 +1065,28 @@ DatabaseObject getOrCreateDatabaseRequest(HttpRequestObject request, const char*
 	return nullptr;
 }
 
+DatabaseObject constructDatabaseRequest(HttpRequestObject request, const char* databaseName, const char* constructData, const char* implementationName, Exception* exception)
+{
+	try
+	{
+		return static_cast<framework::interfaces::IHttpRequest*>(request)->constructDatabase(databaseName, constructData, implementationName);
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return nullptr;
+}
+
 DatabaseObject getDatabaseRequest(HttpRequestObject request, const char* databaseName, const char* implementationName, Exception* exception)
 {
 	try
@@ -1216,6 +1260,48 @@ bool isExceptionDataValid(HttpRequestObject request, Exception* exception)
 	return false;
 }
 
+void setRequestState(HttpRequestObject request, RequestState state, Exception* exception)
+{
+	try
+	{
+		static_cast<framework::interfaces::IHttpRequest*>(request)->setRequestState(static_cast<framework::interfaces::RequestState>(state));
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+}
+
+RequestState getRequestState(HttpRequestObject request, Exception* exception)
+{
+	try
+	{
+		return static_cast<RequestState>(static_cast<framework::interfaces::IHttpRequest*>(request)->getRequestState());
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return static_cast<RequestState>(0);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 String getExecutorInitParameters(ExecutorSettings executorsSettings, Exception* exception)
@@ -1344,7 +1430,37 @@ DatabaseObject getOrCreateDatabaseExecutorSettings(ExecutorSettings executorsSet
 	{
 		framework::utility::JSONSettingsParser::ExecutorSettings& settings = *static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings);
 
-		return settings.databases.emplace_back(new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName)));
+		return settings.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName))
+		);
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return nullptr;
+}
+
+DatabaseObject constructDatabaseExecutorSettings(ExecutorSettings executorsSettings, const char* databaseName, const char* constructData, const char* implementationName, Exception* exception)
+{
+	try
+	{
+		framework::utility::JSONSettingsParser::ExecutorSettings& settings = *static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings);
+
+		return settings.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().constructDatabase(databaseName, constructData, implementationName))
+		);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1368,7 +1484,10 @@ DatabaseObject getDatabaseExecutorSettings(ExecutorSettings executorsSettings, c
 	{
 		framework::utility::JSONSettingsParser::ExecutorSettings& settings = *static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings);
 
-		return settings.databases.emplace_back(new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName)));
+		return settings.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName))
+		);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1392,7 +1511,10 @@ TableObject getOrCreateTableExecutorSettings(ExecutorSettings executorsSettings,
 	{
 		framework::utility::JSONSettingsParser::ExecutorSettings& settings = *static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings);
 
-		return settings.databases.emplace_back(new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName)))->getOrCreateTable(tableName, createTableQuery);
+		return settings.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName))
+		)->getOrCreateTable(tableName, createTableQuery);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1416,7 +1538,10 @@ TableObject getTableExecutorSettings(ExecutorSettings executorsSettings, const c
 	{
 		framework::utility::JSONSettingsParser::ExecutorSettings& settings = *static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings);
 
-		return settings.databases.emplace_back(new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName)))->get(tableName);
+		return settings.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(settings.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName))
+		)->get(tableName);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1582,7 +1707,10 @@ DatabaseObject getOrCreateDatabaseTaskExecutorContext(TaskExecutorContextObject 
 	{
 		framework::task_broker::TaskExecutor::TaskExecutorContext& context = *static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext);
 
-		return context.databases.emplace_back(new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName)));
+		return context.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName))
+		);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1606,7 +1734,10 @@ DatabaseObject getDatabaseTaskExecutorContext(TaskExecutorContextObject taskExec
 	{
 		framework::task_broker::TaskExecutor::TaskExecutorContext& context = *static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext);
 
-		return context.databases.emplace_back(new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName)));
+		return context.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName))
+		);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1628,9 +1759,14 @@ TableObject getOrCreateTableTaskExecutorContext(TaskExecutorContextObject taskEx
 {
 	try
 	{
+		// TODO: check when databases destroyed
+
 		framework::task_broker::TaskExecutor::TaskExecutorContext& context = *static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext);
 
-		return context.databases.emplace_back(new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName)))->getOrCreateTable(tableName, createTableQuery);
+		return context.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getOrCreateDatabase(databaseName, implementationName))
+		)->getOrCreateTable(tableName, createTableQuery);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{
@@ -1654,7 +1790,10 @@ TableObject getTableTaskExecutorContext(TaskExecutorContextObject taskExecutorCo
 	{
 		framework::task_broker::TaskExecutor::TaskExecutorContext& context = *static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext);
 
-		return context.databases.emplace_back(new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName)))->get(tableName);
+		return context.databases.emplace_back
+		(
+			new framework::DatabaseImplementation(context.frameworkInstance.getDatabasesManager().getDatabase(databaseName, implementationName))
+		)->get(tableName);
 	}
 	catch (const framework::exceptions::AlreadyLoggedException& e)
 	{

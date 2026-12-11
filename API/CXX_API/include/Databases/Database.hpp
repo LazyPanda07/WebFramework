@@ -47,7 +47,7 @@ namespace framework
 		/**
 		 * @brief Tries to get table from database or create if can't get
 		 * @param tableName Name of table
-		 * @param createTableQuery Create table query if can't get table
+		 * @param createTableQuery Create table query if can't get table. Can be empty for getting existing table
 		 * @return 
 		 */
 		Table getOrCreateTable(std::string_view tableName, std::string_view createTableQuery);

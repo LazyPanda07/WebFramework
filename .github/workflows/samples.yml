@@ -10,8 +10,8 @@ on:
   
 
 env:
-  FLUTTER_VERSION: 3.41.9
-  PYTHON_VERSION: 3.14
+  FLUTTER_VERSION: 3.50.1
+  PYTHON_VERSION: 3.15
 
 
 permissions:
@@ -20,10 +20,10 @@ permissions:
 
 jobs:
   windows-visual-studio-build:
-    runs-on: windows-2025-vs2026
+    runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
        submodules: recursive
    
@@ -47,13 +47,13 @@ jobs:
       matrix:
         config: 
           - { os: windows-latest, image: "" }
-          - { os: ubuntu-latest, image: "ghcr.io/lazypanda07/ubuntu_cxx20:24.04" }
+          - { os: ubuntu-latest, image: "ghcr.io/lazypanda07/ubuntu-cxx23:26.04" }
     runs-on: ${{ matrix.config.os }}
     container:
       image: ${{ matrix.config.image }}
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
         
@@ -93,7 +93,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -102,14 +102,18 @@ jobs:
       with:
         python-version: "${{ env.PYTHON_VERSION }}"
 
+    - name: Install build
+      run: python -m pip install build
+
     - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
 
     - name: Build WebFramework
+      shell: cmd
       run: |
           mkdir build
           cd build
-          cmake -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}\WebFrameworkLibrary -G "Ninja" ..
+          cmake -DCMAKE_INSTALL_PREFIX=../WebFrameworkLibrary -G "Ninja" ..
           cmake --build . -j
           cmake --install .
 
@@ -132,10 +136,10 @@ jobs:
   linux-build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:24.04
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -166,10 +170,10 @@ jobs:
   android-build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:android
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:android
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -205,7 +209,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -239,10 +243,10 @@ jobs:
   android-hello-executor:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:android
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:android
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -272,13 +276,47 @@ jobs:
           samples/build/bin/executors/*.json
           samples/build/bin/configs/*.json
 
+           
+  linux-hello-executor:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+
+    - name: Build WebFramework
+      run: |
+          mkdir build
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=../WebFrameworkLibrary -G "Ninja" ..
+          cmake --build . -j
+          cmake --install .
+
+    - name: Build samples
+      run: |
+          cd samples
+          mkdir build
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCXX_SAMPLE=ON -DCC_SAMPLE=ON -DPYTHON_SAMPLE=OFF -DCSHARP_SAMPLE=OFF -G "Ninja" ..
+          cmake --build . -j
+          cmake --install .
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: HelloExecutorLinux
+        path: samples/build/bin/executors/*.so
+
 
   windows-flutter-build:
     runs-on: windows-latest
     needs: windows-build
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -325,10 +363,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: android-build
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:android
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:android
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -359,13 +397,60 @@ jobs:
       with:
         name: AndroidFlutterSample
         path: API/web_framework_flutter_api/example/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
+
+  linux-flutter-build:
+    runs-on: ubuntu-latest
+    needs: linux-build
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y libgtk-3-dev
+
+    - name: Install Flutter
+      uses: subosito/flutter-action@v2.16.0
+      with:
+        channel: stable
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        
+    - name: Download assets
+      uses: actions/download-artifact@v6
+      with:
+        name: Linux
+        path: Linux
+
+    - name: Move assets
+      run: |
+          mkdir -p API/web_framework_flutter_api/example/assets/configs
+          mkdir -p API/web_framework_flutter_api/example/assets/executors
+          mv Linux/configs/*.json API/web_framework_flutter_api/example/assets/configs
+          mv Linux/executors/*.* API/web_framework_flutter_api/example/assets/executors
+
+    - name: Build
+      working-directory: API/web_framework_flutter_api/example
+      run: flutter build linux --release
+
+    - name: Move WebFramework
+      run: mv Linux/*.so API/web_framework_flutter_api/example/build/linux/x64/release/bundle/lib/
+      
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: LinuxFlutterSample
+        path: API/web_framework_flutter_api/example/build/linux/x64/release/bundle/
         
 
   windows-build-binaries:
     strategy:
       matrix:
         python: 
-          - { version: 3.14 }
+          - { version: 3.15 }
 
     uses: ./.github/workflows/reusable_build_web_framework.yml
     with:
@@ -385,12 +470,12 @@ jobs:
     strategy:
       matrix:
         python: 
-          - { version: 3.14 }
+          - { version: 3.15 }
 
     uses: ./.github/workflows/reusable_build_web_framework.yml
     with:
       os: ubuntu-latest
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:24.04
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
       configuration: Release
       build-cxx-api: ON
       build-cc-api: ON
@@ -412,21 +497,21 @@ jobs:
           - [ ON, OFF, OFF, OFF, cxx ]      # cxx /cxx
           - [ OFF, ON, OFF, OFF, cc ]       # cc /cc
           - [ OFF, OFF, ON, OFF, python ]   # python /python
-          # - [ OFF, OFF, OFF, ON, csharp ] # csharp /csharp
+          - [ OFF, OFF, OFF, ON, csharp ]   # csharp /csharp
           - [ ON, ON, OFF, OFF, cxx ]       # cxx, cc /cxx
           - [ ON, OFF, ON, OFF, cxx ]       # cxx, python /cxx
           - [ OFF, ON, ON, OFF, cc ]        # cc, python /cc
-          # - [ OFF, ON, OFF, ON, cc ]      # cc, csharp /cc
-          # - [ OFF, OFF, ON, ON, python ]  # python csharp /python
-          # - [ ON, OFF, OFF, ON, csharp ]  # csharp cxx /csharp
+          - [ OFF, ON, OFF, ON, cc ]        # cc, csharp /cc
+          - [ OFF, OFF, ON, ON, python ]    # python csharp /python
+          - [ ON, OFF, OFF, ON, csharp ]    # csharp cxx /csharp
           - [ ON, ON, ON, OFF, cxx ]        # cxx cc python /cxx
-          # - [ OFF, ON, ON, ON, cc ]       # cc python csharp /cc
-          # - [ ON, ON, ON, OFF, python ]   # python csharp cxx /python
-          # - [ ON, ON, OFF, ON, csharp ]   # csharp cxx cc /csharp
-          # - [ ON, ON, ON, ON, cxx ]       # cxx cc python csharp /cxx
+          - [ OFF, ON, ON, ON, cc ]         # cc python csharp /cc
+          - [ ON, ON, ON, OFF, python ]     # python csharp cxx /python
+          - [ ON, ON, OFF, ON, csharp ]     # csharp cxx cc /csharp
+          - [ ON, ON, ON, ON, cxx ]         # cxx cc python csharp /cxx
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
         
@@ -456,11 +541,48 @@ jobs:
     - name: Install Python API
       run: pip install WebFrameworkLibrary/api/python_api/
       
-    - name: Run sample with /${{ matrix.samples[4] }} endpoint
+    - name: Create find_fxr.bat script
+      shell: pwsh
       working-directory: samples/build/bin
       run: |
+        @'
+        @echo off
+
+        set "FXR_PATH="
+
+        for /d %%D in ("C:\Program Files\dotnet\host\fxr\10.*") do (
+            if defined FXR_PATH (
+                set "FXR_PATH=!FXR_PATH!;%%D"
+            ) else (
+                set "FXR_PATH=%%D"
+            )
+        )
+
+        set PATH=%FXR_PATH%;%PATH%
+        '@ | Set-Content -Path "find_fxr.bat" -Encoding ASCII
+
+    - name: Create wait.bat script
+      shell: pwsh
+      working-directory: samples/build/bin
+      run: |
+        @'
+        @echo off
+        :wait
+        powershell -NoProfile -Command "if (-not (Test-NetConnection -ComputerName localhost -Port 8080 -InformationLevel Quiet)) { exit 1 }"
+        if errorlevel 1 (
+            timeout /t 1 /nobreak >nul
+            goto wait
+        )
+        echo Server is ready!
+        '@ | Set-Content -Path "wait.bat" -Encoding ASCII
+
+    - name: Run sample with /${{ matrix.samples[4] }} endpoint
+      shell: cmd
+      working-directory: samples/build/bin
+      run: |
+          call find_fxr.bat
           start ${{ matrix.run }}
-          while (-not (Test-NetConnection -ComputerName localhost -Port 8080 -InformationLevel Quiet)) { sleep 1 }
+          call wait.bat
           curl http://127.0.0.1:8080/${{ matrix.samples[4] }}
           
 
@@ -468,7 +590,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: linux-build-binaries
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:24.04
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
     strategy:
       matrix:
         run: [./hello_cpp, ./hello_c, ./hello_csharp, python3 main.py]
@@ -490,7 +612,7 @@ jobs:
           - [ ON, ON, ON, ON, cxx ]       # cxx cc python csharp /cxx
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
         
@@ -531,13 +653,14 @@ jobs:
       android-build,
       windows-flutter-build,
       android-flutter-build,
+      linux-flutter-build,
       windows-tests,
       linux-tests,
       as-dependency-sample
     ]
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -546,7 +669,7 @@ jobs:
     
     - name: Setup release version variable
       shell: pwsh
-      run: echo "VERSION=$($($($(Select-String -Path .\WebFramework\src\C_API\WebFrameworkCApi.cpp -Pattern version) -split '( = )')[3].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
+      run: echo "VERSION=$($($($(Select-String -Path .\WebFramework\include\Framework\WebFramework.h -Pattern version) -split '( = )')[3].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
 
     - name: Download artifacts
       uses: actions/download-artifact@v6
@@ -564,6 +687,9 @@ jobs:
           mkdir samples_dir/linux
           mv Linux/* samples_dir/linux
 
+          mkdir samples_dir/linux_flutter
+          mv LinuxFlutterSample/* samples_dir/linux_flutter
+
           mkdir samples_dir/android_flutter
           mv AndroidFlutterSample/* samples_dir/android_flutter
 
@@ -575,6 +701,7 @@ jobs:
       run: |
         cd HelloExecutorWindows && zip -r ../hello_executor_windows.zip * && cd ..
         cd HelloExecutorAndroid && zip -r ../hello_executor_android.zip * && cd .. 
+        cd HelloExecutorLinux && zip -r ../hello_executor_linux.zip * && cd .. 
           
     - name: Publish
       if: ${{ env.CURRENT_BRANCH == 'main' }}

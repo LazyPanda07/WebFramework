@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(PYBIND11_VERSION 3.0.3)
+set(PYBIND11_VERSION 3.1.0)
 set(PYBIND11_FINDPYTHON OFF)
 
 if ("${PYTHON_EXECUTABLE}" STREQUAL "")
@@ -32,7 +32,7 @@ if (UNIX)
 	add_definitions(-D__LINUX__)
 endif(UNIX)
 
-project(web_framework_api VERSION 3.4.2)
+project(web_framework_api VERSION 3.5.0)
 
 if (UNIX)
     add_definitions(-D__LINUX__)

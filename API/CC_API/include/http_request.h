@@ -3,8 +3,9 @@
 #include "http_response.h"
 #include "databases/database.h"
 #include "databases/implementations/default_database.h"
-#include "databases/implementations/redis_database.h"
 #include "databases/implementations/sqlite_database.h"
+#include "databases/implementations/postgres_database.h"
+#include "databases/implementations/redis_database.h"
 
 typedef void* http_request_t;
 
@@ -71,6 +72,12 @@ typedef struct multipart
 	const char* data;
 	size_t data_size;
 } multipart_t;
+
+typedef enum request_state
+{
+	in_progress = 1,
+	complete = 2
+} request_state_t;
 
 /**
  * @brief Raw string with query parameters
@@ -189,7 +196,7 @@ web_framework_exception_t wf_get_multiparts(http_request_t implementation, multi
  * @param result LargeData
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_large_data(http_request_t implementation, const large_data_t** result);
+web_framework_exception_t wf_get_large_data(http_request_t implementation, large_data_t** result);
 
 /**
  * @brief Send file
@@ -346,26 +353,46 @@ web_framework_exception_t wf_get_client_port(http_request_t implementation, uint
 /**
  * @brief Get server port
  * @param implementation http_request_t instance
+ * @param index Port index from config or 0 if port is single value
  * @param port Server port
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_server_port(http_request_t implementation, uint16_t* port);
+web_framework_exception_t wf_get_server_port(http_request_t implementation, uint64_t index, uint16_t* port);
+
+/**
+ * @brief Get server current port
+ * @param implementation http_request_t instance
+ * @param port Server port
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_get_current_port(http_request_t implementation, uint16_t* port);
 
 /**
  * @brief Tries to get database or create if can't get
  * @param implementation http_request_t instance
  * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
+ * @param implementationName Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_or_create_database_request(http_request_t implementation, const char* database_name, const char* implementationName, database_t* result);
 
 /**
+ * @brief Always create a new database instance
+ * @param implementation http_request_t instance
+ * @param databaseName database_t name
+ * @param construct_data Connect string or other construction data for database
+ * @param implementationName Macro from databases/implementations
+ * @param result database_t instance
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_construct_database_request(http_request_t implementation, const char* database_name, const char* construct_data, const char* implementationName, database_t* result);
+
+/**
  * @brief Get database
  * @param implementation http_request_t instance
  * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
+ * @param implementationName Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
@@ -374,20 +401,20 @@ web_framework_exception_t wf_get_database_request(http_request_t implementation,
 /**
  * @brief Tries to get table from database or create if can't get
  * @param implementation http_request_t instance
- * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
- * @param tableName Name of table
- * @param createTableQuery Create table query if can't get table
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
+ * @param table_name Name of table
+ * @param create_table_query Create table query if can't get table. Can be NULL or empty for getting existing table
  * @param result table_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* database_name, const char* implementationName, const char* table_name, const char* create_table_query, table_t* result);
+web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* database_name, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result);
 
 /**
  * @brief Get table from database
  * @param implementation http_request_t instance
  * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
+ * @param implementationName Macro from databases/implementations
  * @param tableName Name of table
  * @param result table_t instance
  * @return Error if occurred
@@ -419,7 +446,7 @@ web_framework_exception_t wf_get_route_double_parameter(http_request_t implement
  * @param result Route parameter value
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_route_string_parameter(http_request_t implementation, const char* route_parameter_name, const char** result);
+web_framework_exception_t wf_get_route_string_parameter(http_request_t implementation, const char* route_parameter_name, char** result);
 
 /**
  * @brief Retrieves a JWT string from the specified HTTP request implementation.
@@ -496,3 +523,16 @@ web_framework_exception_t wf_enqueue_task
  * @return Error if occurred
  */
 web_framework_exception_t wf_throw_web_framework_exception(http_request_t implementation, const char* exception_message, response_codes_t response_code, const char* log_category, size_t exception_hash);
+
+/**
+ * @brief Set current request state
+ * @param implementation http_request_t instance
+ * @param state request_state_t values
+ */
+web_framework_exception_t wf_set_request_state(http_request_t implementation, request_state_t state);
+
+/**
+ * @brief Get current request state
+ * @param implementation http_request_t instance
+ */
+web_framework_exception_t wf_get_request_state(http_request_t implementation, request_state_t* result);

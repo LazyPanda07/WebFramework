@@ -27,9 +27,10 @@ web_framework_exception_t wf_generate_sha256(const char* data, size_t size, web_
  * @param output_path Path to the output binary asset file to create. Must be a valid, null-terminated C string.
  * @param progress_callback Optional callback invoked to report progress. The callback receives a float progress value (typically 0.0 to 1.0), the path of the asset currently being processed, and the user-provided data pointer. May be NULL if progress reporting is not needed.
  * @param data Opaque user pointer passed through to the progress_callback each time it is invoked.
+ * @param prefixPath Optional Prefix path relative to assets directory
  * @return Error if occurred
  */
-web_framework_exception_t wf_generate_binary_asset_file(const char* directory_path, const char* output_path, void(*progress_callback)(float progress, const char* asset_path, void* data), void* data);
+web_framework_exception_t wf_generate_binary_asset_file(const char* directory_path, const char* output_path, void(*progress_callback)(float progress, const char* asset_path, void* data), void* data, const char* prefix_path);
 
 /**
  * @brief Creates a JSON Web Token (JWT) from the given JSON payload and expiration time.
@@ -50,3 +51,10 @@ web_framework_exception_t wf_create_jwt_with_string(json_object_t* data, int64_t
  * @return Error if occurred
  */
 web_framework_exception_t wf_create_jwt_with_context(json_object_t* data, int64_t expiration_time_in_minutes, web_framework_t framework_instance, web_framework_string_t* result);
+
+/**
+ * @brief Get list of all supported optional features
+ * @param result List with supported features. Must point to a valid web_framework_string_t. Delete with wf_delete_string function
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_get_supported_features(web_framework_string_t* result);

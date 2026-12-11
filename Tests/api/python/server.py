@@ -4,7 +4,7 @@ import os
 from web_framework_api import *
 
 
-def print_running_state():
+def print_running_state(listen_port):
     print("Server is running...")
 
 
@@ -15,7 +15,7 @@ if __name__ == '__main__':
 
         runtimes = os.getenv("RUNTIMES")
 
-        initialize_web_framework("WebFramework")
+        initialize_web_framework("./WebFramework")
 
         config = Config(sys.argv[1])
 

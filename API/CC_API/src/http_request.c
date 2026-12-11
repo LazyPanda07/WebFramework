@@ -388,13 +388,13 @@ web_framework_exception_t wf_get_multiparts(http_request_t implementation, multi
 	return exception;
 }
 
-web_framework_exception_t wf_get_large_data(http_request_t implementation, const large_data_t** result)
+web_framework_exception_t wf_get_large_data(http_request_t implementation, large_data_t** result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef const void* (*getLargeData)(void* implementation, void** exception);
 
-	*result = (const large_data_t*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getLargeData, &exception);
+	*result = (large_data_t*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getLargeData, &exception);
 
 	return exception;
 }
@@ -609,13 +609,24 @@ web_framework_exception_t wf_get_client_port(http_request_t implementation, uint
 	return exception;
 }
 
-web_framework_exception_t wf_get_server_port(http_request_t implementation, uint16_t* port)
+web_framework_exception_t wf_get_server_port(http_request_t implementation, uint64_t index, uint16_t* port)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef uint16_t(*getServerPort)(void* implementation, void** exception);
+	typedef uint16_t(*getServerPort)(void* implementation, uint64_t index, void** exception);
 
-	*port = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getServerPort, &exception);
+	*port = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getServerPort, index, &exception);
+
+	return exception;
+}
+
+web_framework_exception_t wf_get_current_port(http_request_t implementation, uint16_t* port)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef uint16_t(*getCurrentPort)(void* implementation, void** exception);
+
+	*port = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getCurrentPort, &exception);
 
 	return exception;
 }
@@ -631,6 +642,17 @@ web_framework_exception_t wf_get_or_create_database_request(http_request_t imple
 	return exception;
 }
 
+web_framework_exception_t wf_construct_database_request(http_request_t implementation, const char* database_name, const char* construct_data, const char* implementationName, database_t* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef void* (*constructDatabaseRequest)(void* implementation, const char* databaseName, const char* constructData, const char* implementationName, void** exception);
+
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(constructDatabaseRequest, database_name, construct_data, implementationName, &exception);
+
+	return exception;
+}
+
 web_framework_exception_t wf_get_database_request(http_request_t implementation, const char* databaseName, const char* implementationName, database_t* result)
 {
 	web_framework_exception_t exception = NULL;
@@ -642,13 +664,13 @@ web_framework_exception_t wf_get_database_request(http_request_t implementation,
 	return exception;
 }
 
-web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, table_t* result)
+web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* databaseName, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getOrCreateTableRequest)(void* implementation, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableRequest, databaseName, implementationName, tableName, createTableQuery, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableRequest, databaseName, implementation_name, table_name, create_table_query, &exception);
 
 	return exception;
 }
@@ -686,13 +708,13 @@ web_framework_exception_t wf_get_route_double_parameter(http_request_t implement
 	return exception;
 }
 
-web_framework_exception_t wf_get_route_string_parameter(http_request_t implementation, const char* routeParameterName, const char** result)
+web_framework_exception_t wf_get_route_string_parameter(http_request_t implementation, const char* routeParameterName, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef const char* (*getRouteStringParameter)(void* implementation, const char* routeParameterName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteStringParameter, routeParameterName, &exception);
+	*result = (char*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteStringParameter, routeParameterName, &exception);
 
 	return exception;
 }
@@ -805,6 +827,28 @@ web_framework_exception_t wf_throw_web_framework_exception(http_request_t implem
 	typedef void (*throwWebFrameworkException)(void* implementation, const char* errorMessage, int64_t responseCode, const char* logCategory, size_t exceptionHash, void** exception);
 
 	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(throwWebFrameworkException, errorMessage, (int64_t)responseCode, logCategory, exceptionHash, &exception);
+
+	return exception;
+}
+
+web_framework_exception_t wf_set_request_state(http_request_t implementation, request_state_t state)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef void (*setRequestState)(void* implementation, request_state_t, void** exception);
+
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(setRequestState, state, &exception);
+
+	return exception;
+}
+
+web_framework_exception_t wf_get_request_state(http_request_t implementation, request_state_t* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef request_state_t(*getRequestState)(void* implementation, void** exception);
+
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRequestState, &exception);
 
 	return exception;
 }

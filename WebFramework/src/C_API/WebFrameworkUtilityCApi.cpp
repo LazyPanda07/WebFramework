@@ -3342,7 +3342,7 @@ String generateSha256(const char* data, size_t size, Exception* exception)
 	return nullptr;
 }
 
-void generateBinaryAssetFile(const char* directoryPath, const char* outputPath, void(*progressCallback)(float progress, const char* assetPath, void* data), void* data, Exception* exception)
+void generateBinaryAssetFile(const char* directoryPath, const char* prefixPath, const char* outputPath, void(*progressCallback)(float progress, const char* assetPath, void* data), void* data, Exception* exception)
 {
 	try
 	{
@@ -3366,7 +3366,13 @@ void generateBinaryAssetFile(const char* directoryPath, const char* outputPath, 
 				continue;
 			}
 
-			const auto& [assetRelativePath, assetPath] = assets.emplace_back(std::filesystem::relative(it.path(), directoryPath), it.path());
+			auto& [assetRelativePath, assetPath] = assets.emplace_back(std::filesystem::relative(it.path(), directoryPath), it.path());
+
+			if (prefixPath && strlen(prefixPath))
+			{
+				assetRelativePath = std::format("{}/{}", prefixPath, assetRelativePath.string());
+			}
+
 			std::string assetName = assetRelativePath.string();
 
 			assetNamesSize += assetName.size();
@@ -3533,6 +3539,77 @@ String createJwtWithContext(JsonObject data, int64_t expirationTimeInMinutes, We
 	const framework::WebFramework& instance = *static_cast<framework::WebFramework*>(frameworkInstance);
 
 	return createJwtWithString(data, expirationTimeInMinutes, instance.getJwtSecretName().data(), exception);
+}
+
+String getSupportedFeatures(Exception* exception)
+{
+	enum Features : uint64_t
+	{
+		pythonExecutors = 1,
+		dotnetExecutors = pythonExecutors << 1,
+		stacktrace = dotnetExecutors << 1,
+		zlib = stacktrace << 1,
+		brotli = zlib << 1
+	};
+	constexpr std::array<std::pair<Features, std::string_view>, 5> messages =
+	{
+		std::make_pair(Features::pythonExecutors, "Python Executors"),
+		std::make_pair(Features::dotnetExecutors, ".NET Executors"),
+		std::make_pair(Features::stacktrace, "Stacktrace"),
+		std::make_pair(Features::zlib, "zlib"),
+		std::make_pair(Features::brotli, "brotli")
+	};
+
+	try
+	{
+		std::string* result = new std::string();
+		uint64_t features = 0;
+
+#ifdef __WITH_PYTHON_EXECUTORS__
+		features |= Features::pythonExecutors;
+#endif
+
+#ifdef __WITH_DOTNET_EXECUTORS__
+		features |= Features::dotnetExecutors;
+#endif
+
+#ifdef __WITH_STACKTRACE__
+		features |= Features::stacktrace;
+#endif
+
+#ifdef __WITH_ZLIB__
+		features |= Features::zlib;
+#endif
+
+#ifdef __WITH_BROTLI__
+		features |= Features::brotli;
+#endif
+
+		for (const auto& [feature, message] : messages)
+		{
+			bool hasFeature = static_cast<bool>(features & feature);
+
+			(*result) += std::format("{}: {}\n", message, hasFeature ? "yes" : "no");
+		}
+
+		result->pop_back();
+
+		return result;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return nullptr;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

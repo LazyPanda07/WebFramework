@@ -2,8 +2,8 @@
 
 namespace framework::asset
 {
-	AssetProvider::AssetProvider(const std::filesystem::path& assetsPath, std::shared_ptr<threading::ThreadPool> threadPool) :
-		assetsPath(assetsPath),
+	AssetProvider::AssetProvider(const std::vector<std::filesystem::path>& assetsPaths, std::shared_ptr<threading::ThreadPool> threadPool) :
+		assetsPaths(assetsPaths),
 		fileManager(file_manager::FileManager::getInstance(threadPool))
 	{
 

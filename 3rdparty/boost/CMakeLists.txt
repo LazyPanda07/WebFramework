@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.27.0)
 
-set(BOOST_VERSION 1.90.0)
+set(BOOST_VERSION 1.92.0)
 set(BOOST_TAG boost-${BOOST_VERSION})
 set(CMAKE_FIND_PACKAGE_PREFER_CONFIG TRUE)
 
-project(external_boost)
+project(boost)
 
 find_package(Boost CONFIG QUIET COMPONENTS stacktrace)
 
@@ -12,6 +12,7 @@ if (NOT ${Boost_FOUND})
     set(CMAKE_VERBOSE_MAKEFILE ON CACHE BOOL "")
     set(BOOST_STACKTRACE_ENABLE_NOOP OFF)
     set(BOOST_STACKTRACE_ENABLE_FROM_EXCEPTION OFF)
+    set(BOOST_EXCLUDE_LIBRARIES locale)
 
     include(FetchContent)
 

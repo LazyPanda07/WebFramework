@@ -10,7 +10,7 @@ namespace framework::asset
 		static void readFile(std::string& result, std::unique_ptr<file_manager::ReadFileHandle>&& handle);
 
 	public:
-		DefaultAssetProvider(const std::filesystem::path& assetsPath, std::shared_ptr<threading::ThreadPool> threadPool);
+		DefaultAssetProvider(const std::vector<std::filesystem::path>& assetsPaths, std::shared_ptr<threading::ThreadPool> threadPool);
 
 		bool exists(const std::filesystem::path& filePath) const override;
 
@@ -18,7 +18,7 @@ namespace framework::asset
 
 		std::unique_ptr<std::istream> getAssetStream(std::string_view filePath) override;
 
-		const std::filesystem::path& getPathToAsset() const override;
+		const std::vector<std::filesystem::path>& getPathsToAssets() const override;
 
 		~DefaultAssetProvider() = default;
 

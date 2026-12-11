@@ -6,6 +6,8 @@ typedef void* HttpResponseObject;
 typedef void* HttpRequestObject;
 typedef void* TaskExecutorContextObject;
 
+enum RequestState : uint8_t;
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 EXPORT void setResponseBody(HttpResponseObject response, const char* body, size_t bodySize, Exception* exception);
@@ -52,7 +54,9 @@ EXPORT void* getServerIpV4(HttpRequestObject request, Exception* exception);
 
 EXPORT uint16_t getClientPort(HttpRequestObject request, Exception* exception);
 
-EXPORT uint16_t getServerPort(HttpRequestObject request, Exception* exception);
+EXPORT uint16_t getServerPort(HttpRequestObject request, uint64_t index, Exception* exception);
+
+EXPORT uint16_t getCurrentPort(HttpRequestObject request, Exception* exception);
 
 EXPORT void registerDynamicFunctionClass(HttpRequestObject request, const char* functionName, const char* apiType, void* functionClass, Exception* exception);
 
@@ -102,6 +106,8 @@ EXPORT WebFramework getWebFrameworkInstance(HttpRequestObject request, Exception
 
 EXPORT DatabaseObject getOrCreateDatabaseRequest(HttpRequestObject request, const char* databaseName, const char* implementationName, Exception* exception);
 
+EXPORT DatabaseObject constructDatabaseRequest(HttpRequestObject request, const char* databaseName, const char* constructData, const char* implementationName, Exception* exception);
+
 EXPORT DatabaseObject getDatabaseRequest(HttpRequestObject request, const char* databaseName, const char* implementationName, Exception* exception);
 
 EXPORT TableObject getOrCreateTableRequest(HttpRequestObject request, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, Exception* exception);
@@ -120,6 +126,10 @@ EXPORT void setExceptionData(HttpRequestObject request, const char* errorMessage
 
 EXPORT bool isExceptionDataValid(HttpRequestObject request, Exception* exception);
 
+EXPORT void setRequestState(HttpRequestObject request, RequestState state, Exception* exception);
+
+EXPORT RequestState getRequestState(HttpRequestObject request, Exception* exception);
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 EXPORT String getExecutorInitParameters(ExecutorSettings executorsSettings, Exception* exception);
@@ -133,6 +143,8 @@ EXPORT String getExecutorAPIType(ExecutorSettings executorsSettings, Exception* 
 EXPORT int getExecutorLoadType(ExecutorSettings executorsSettings, Exception* exception);
 
 EXPORT DatabaseObject getOrCreateDatabaseExecutorSettings(ExecutorSettings executorsSettings, const char* databaseName, const char* implementationName, Exception* exception);
+
+EXPORT DatabaseObject constructDatabaseExecutorSettings(ExecutorSettings executorsSettings, const char* databaseName, const char* constructData, const char* implementationName, Exception* exception);
 
 EXPORT DatabaseObject getDatabaseExecutorSettings(ExecutorSettings executorsSettings, const char* databaseName, const char* implementationName, Exception* exception);
 

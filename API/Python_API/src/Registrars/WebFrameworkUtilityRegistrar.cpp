@@ -27,51 +27,64 @@ namespace registrar
 			"initialize_web_framework",
 			[](const std::filesystem::path& pathToDll)
 			{
-				if (pathToDll.empty())
-				{
-					static std::vector<HMODULE> libraries;
-					constexpr std::array<std::string_view, 4> baseLibraryNames =
-					{
-						"FileManager",
-						"Localization",
-						"Log",
-						"sqlite3"
-					};
-
-					auto finishLibraryName = [](std::string_view libraryName) -> std::string
-						{
-#ifdef __LINUX__
-							return std::format("lib{}.so", libraryName);
-#else
-							return std::format("{}.dll", libraryName);
-#endif
-						};
-
-					py::module_ os = py::module_::import("os");
-					py::module_ webFrameworkApi = py::module_::import("web_framework_api");
-					std::filesystem::path basePath = os.attr("path").attr("dirname")(webFrameworkApi.attr("__file__")).cast<std::string>();
-
-					for (std::string_view libraryName : baseLibraryNames)
-					{
-						std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
-
-#ifdef __LINUX__
-						libraries.emplace_back(dlopen(actualPath.string().data(), RTLD_NOW | RTLD_GLOBAL));
-#else
-						libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
-#endif
-					}
-
-#ifdef __LINUX__
-					framework::utility::initializeWebFramework(basePath / "libWebFramework.so");
-#else
-					framework::utility::initializeWebFramework(basePath / "WebFramework.dll");
-#endif
-				}
-				else
+				if (!pathToDll.empty())
 				{
 					framework::utility::initializeWebFramework(pathToDll);
+
+					return;
 				}
+
+				static std::vector<HMODULE> libraries;
+				constexpr std::array<std::string_view, 4> baseLibraryNames =
+				{
+					"FileManager",
+					"Localization",
+					"Log",
+					"sqlite3"
+				};
+				constexpr std::array<std::string_view, 1> windowsOnlyLibraryNames =
+				{
+					"libpq"
+				};
+
+				auto finishLibraryName = [](std::string_view libraryName) -> std::string
+					{
+#ifdef __LINUX__
+						return std::format("lib{}.so", libraryName);
+#else
+						return std::format("{}.dll", libraryName);
+#endif
+					};
+
+				py::module_ os = py::module_::import("os");
+				py::module_ webFrameworkApi = py::module_::import("web_framework_api");
+				std::filesystem::path basePath = os.attr("path").attr("dirname")(webFrameworkApi.attr("__file__")).cast<std::string>();
+
+				for (std::string_view libraryName : baseLibraryNames)
+				{
+					std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
+
+#ifdef __LINUX__
+					libraries.emplace_back(dlopen(actualPath.string().data(), RTLD_NOW | RTLD_GLOBAL));
+#else
+					libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
+#endif
+				}
+
+#ifndef __LINUX__
+				for (std::string_view libraryName : windowsOnlyLibraryNames)
+				{
+					std::filesystem::path actualPath = basePath / finishLibraryName(libraryName);
+
+					libraries.emplace_back(LoadLibraryA(actualPath.string().data()));
+				}
+#endif
+
+#ifdef __LINUX__
+				framework::utility::initializeWebFramework(basePath / "libWebFramework.so");
+#else
+				framework::utility::initializeWebFramework(basePath / "WebFramework.dll");
+#endif
 			},
 			"path_to_dll"_a = ""
 		);
@@ -81,7 +94,7 @@ namespace registrar
 		m.def
 		(
 			"generate_binary_asset_file",
-			[](const std::filesystem::path& directoryPath, const std::filesystem::path& outputPath, const std::optional<std::function<void(float progress, std::string_view assetPath, py::object data)>>& progressCallback, const std::optional<py::object>& data)
+			[](const std::filesystem::path& directoryPath, const std::filesystem::path& outputPath, const std::optional<std::function<void(float progress, std::string_view assetPath, py::object data)>>& progressCallback, const std::optional<py::object>& data, const std::optional<std::string>& prefixPath)
 			{
 				auto callback = [](float progress, const char* assetPath, void* data)
 					{
@@ -120,10 +133,11 @@ namespace registrar
 					directoryPath,
 					outputPath,
 					callback,
-					pack
+					pack,
+					prefixPath ? *prefixPath : ""
 				);
 			},
-			"directory_path"_a, "output_path"_a, "progress_callback"_a.noconvert() = std::nullopt, "data"_a = std::nullopt
+			"directory_path"_a, "output_path"_a, "progress_callback"_a.noconvert() = std::nullopt, "data"_a = std::nullopt, "prefix_path"_a = std::nullopt
 		);
 
 		m.def
@@ -207,6 +221,8 @@ namespace registrar
 			"data"_a, "expiration_time_in_minutes"_a, "framework_instance"_a
 		);
 
+		m.def("get_supported_features", &framework::utility::getSupportedFeatures);
+
 		py::register_exception<framework::exceptions::WebFrameworkException>(m, "WebFrameworkException");
 	}
 
@@ -221,6 +237,8 @@ namespace registrar
 			.def("get_file_name", &framework::Multipart::getFileName);
 
 		py::class_<framework::LargeData>(m, "LargeData")
+			.def("data", [](const framework::LargeData& self) { return py::bytes(self.dataPart); })
+			.def("last", [](const framework::LargeData& self) { return self.isLastPacket; })
 			.def("__iter__", [](const framework::LargeData& self) { return py::iter(py::make_tuple(py::bytes(self.dataPart), self.isLastPacket)); })
 			.def("__len__", [](const framework::LargeData& self) { return 2; });
 

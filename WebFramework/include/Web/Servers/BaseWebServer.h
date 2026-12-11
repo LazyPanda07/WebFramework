@@ -49,6 +49,8 @@ namespace framework
 
 		WebFramework& getFrameworkInstance();
 
+		void start(bool wait = false, const std::function<void(SOCKET)>& onStartServer = [](SOCKET) {}, std::exception** outException = nullptr) override;
+
 		virtual ~BaseWebServer();
 	};
 }

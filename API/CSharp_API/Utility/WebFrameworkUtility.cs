@@ -1,8 +1,9 @@
 ﻿namespace Framework.Utility;
 
+using Framework.Exceptions;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
-using Framework.Exceptions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 public static partial class WebFrameworkUtility
 {
@@ -25,13 +26,16 @@ public static partial class WebFrameworkUtility
 	private delegate void ProgressCallback(float progress, [MarshalAs(UnmanagedType.LPUTF8Str)] string assetPath, IntPtr data);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
-	private static partial void generateBinaryAssetFile(string directoryPath, string outputPath, ProgressCallback progressCallback, IntPtr data, ref IntPtr exception);
+	private static partial void generateBinaryAssetFile(string directoryPath, string prefixPath, string outputPath, ProgressCallback progressCallback, IntPtr data, ref IntPtr exception);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	private static partial IntPtr createJwtWithString(IntPtr data, long expirationTimeInMinutes, string jwtSecretVariableName, ref IntPtr exception);
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME)]
 	private static partial IntPtr createJwtWithContext(IntPtr data, long expirationTimeInMinutes, IntPtr frameworkInstance, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial IntPtr getSupportedFeatures(ref IntPtr exception);
 
 	private static string GetStringData(IntPtr stringImplementation)
 	{
@@ -54,7 +58,7 @@ public static partial class WebFrameworkUtility
 		return array;
 	}
 
-	public static void GenerateBinaryAssetFile(string directoryPath, string outputPath, Action<float, string, object?>? progressCallback = null, object? data = null)
+	public static void GenerateBinaryAssetFile(string directoryPath, string outputPath, Action<float, string, object?>? progressCallback = null, object? data = null, string? prefixPath = null)
 	{
 		IntPtr exception = IntPtr.Zero;
 		GCHandle? handle = null;
@@ -67,6 +71,7 @@ public static partial class WebFrameworkUtility
 		generateBinaryAssetFile
 		(
 			directoryPath,
+			prefixPath ?? "",
 			outputPath,
 			(float progress, string assetPath, IntPtr data) =>
 			{
@@ -156,6 +161,23 @@ public static partial class WebFrameworkUtility
 		}
 
 		deleteWebFrameworkJsonParser(jsonParser);
+
+		return GetStringData(result);
+	}
+
+	/// <summary>
+	/// Get list of all supported optional features
+	/// </summary>
+	/// <returns></returns>
+	public static string GetSupportedFeatures()
+	{
+		IntPtr exception = IntPtr.Zero;
+		IntPtr result = getSupportedFeatures(ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
 
 		return GetStringData(result);
 	}

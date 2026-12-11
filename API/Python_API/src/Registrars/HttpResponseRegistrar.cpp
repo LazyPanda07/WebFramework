@@ -23,6 +23,7 @@ namespace registrar
 				"pointer_a"
 			)
 			.def("set_body", py::overload_cast<std::string_view>(&framework::HttpResponse::setBody), "body"_a)
+			.def("set_body", [](framework::HttpResponse& self, py::bytes body) { self.setBody(body); }, "body"_a)
 			.def
 			(
 				"set_body",

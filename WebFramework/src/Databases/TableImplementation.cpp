@@ -2,6 +2,10 @@
 
 #include <stdexcept>
 
+#include <Implementations/SqliteTable.h>
+#include <Implementations/PostgresTable.h>
+#include <Strings.h>
+
 #include "Databases/SQLResultImplementation.h"
 
 namespace framework
@@ -9,7 +13,7 @@ namespace framework
 	TableImplementation::TableImplementation(database::Table* table) :
 		table(table)
 	{
-
+		
 	}
 
 	interfaces::ISQLResult* TableImplementation::execute(const char* query, const interfaces::ISQLValue** values, size_t size)

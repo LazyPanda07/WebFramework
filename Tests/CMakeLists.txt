@@ -33,7 +33,9 @@ option(FLUTTER_API "" OFF)
 option(BUILD_TESTS "" ON)
 option(WITH_ADDRESS_SANITIZER "" OFF)
 option(WITHOUT_REDIS_TESTS "" OFF)
+option(WITHOUT_POSTGRES_TESTS "" OFF)
 option(BUILD_TASK_EXECUTORS "" OFF)
+option(BUILD_MULTIPLE_PORTS "" OFF)
 set(ALLOWED_BUILD_EXECUTORS_VALUES "CXX" "CC" "Python" "CSharp" "NONE")
 set(RUNTIMES "")
 enum_option(BUILD_EXECUTORS CXX ALLOWED_BUILD_EXECUTORS_VALUES "Build executors with specific language API")
@@ -70,6 +72,10 @@ endif()
 
 if (${WITHOUT_REDIS_TESTS})
 	add_definitions(-DWITHOUT_REDIS_TESTS)
+endif()
+
+if (${WITHOUT_POSTGRES_TESTS})
+    add_definitions(-DWITHOUT_POSTGRES_TESTS)
 endif()
 
 set(FETCHCONTENT_QUIET OFF CACHE BOOL "")
@@ -116,12 +122,14 @@ if (NOT "${BUILD_EXECUTORS}" STREQUAL "NONE")
     install(DIRECTORY scripts/ DESTINATION .)
     install(DIRECTORY templates DESTINATION .)
     install(DIRECTORY assets DESTINATION .)
-    
-    install(DIRECTORY ${WEB_FRAMEWORK_LIBRARY_DIR}/certificates DESTINATION .)
 endif()
 
 if (${BUILD_TASK_EXECUTORS})
     add_subdirectory(task_executors)
+endif()
+
+if (${BUILD_MULTIPLE_PORTS})
+    add_subdirectory(multiple_ports)
 endif()
 
 if (${BUILD_TESTS})
@@ -130,6 +138,8 @@ if (${BUILD_TESTS})
 endif()
 
 add_subdirectory(unit_tests)
+
+install(DIRECTORY ${WEB_FRAMEWORK_LIBRARY_DIR}/certificates DESTINATION .)
 
 add_custom_target(
 	build_tests_localization ALL

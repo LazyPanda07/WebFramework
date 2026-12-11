@@ -63,12 +63,14 @@ namespace framework
 		std::string webServerType;
 		std::string jwtSecretName;
 		std::optional<HttpsData> httpsData;
+		std::vector<uint16_t> httpsPorts;
 		DatabasesManager databasesManager;
 		task_broker::TaskBrokersManager taskBrokerManager;
 		task_broker::TaskExecutorsManager taskExecutorsManager;
 #ifdef __WITH_STACKTRACE__
 		utility::CrashHandler crashHandler;
 #endif
+
 	private:
 		uint64_t parseLoggingFlags(const json::JsonObject& loggingSettings) const;
 
@@ -86,7 +88,7 @@ namespace framework
 
 		void initTaskExecutors(const json::JsonObject& taskBrokerObject);
 
-		void initHTTPS(const json::JsonObject& webFrameworkSettings);
+		void initHttps(const json::JsonObject& webFrameworkSettings);
 
 		void initDatabase(const json::JsonObject& webFrameworkSettings);
 
@@ -100,12 +102,15 @@ namespace framework
 		void initJwt(const json::JsonObject& webFrameworkSettings);
 
 	public:
+		static constexpr std::string_view getVersion();
+
+	public:
 		WebFramework(const utility::Config& webFrameworkConfig);
 
 		WebFramework(const std::filesystem::path& webFrameworkConfigPath);
 
-		void start(bool wait = false, const std::function<void()>& onStartServer = []() {});
-		
+		void start(bool wait = false, const std::function<void(SOCKET)>& onStartServer = [](SOCKET) {});
+
 		void stop(bool wait = true);
 
 		void kick(const std::string& ip) const;
@@ -120,7 +125,7 @@ namespace framework
 
 		std::string_view getJwtSecretName() const;
 
-		const std::optional<HttpsData>& getHttpsData() const;
+		const std::optional<HttpsData>& getHttpsData(uint16_t port, bool forceGet = false) const;
 
 		DatabasesManager& getDatabasesManager();
 
@@ -130,4 +135,14 @@ namespace framework
 
 		~WebFramework();
 	};
+}
+
+namespace framework
+{
+	inline constexpr std::string_view WebFramework::getVersion()
+	{
+		constexpr std::string_view version = "3.5.0";
+
+		return version;
+	}
 }

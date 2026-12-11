@@ -1,10 +1,10 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
 set(CMARK_GFM_TAG 0.29.0.gfm.13)
 set(CMARK_BUILD_ARGUMENTS "")
 set(CMARK_BUILD_CMARK_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/_deps/build_cmark)
 
-project(external_cmark_gfm)
+project(cmark_gfm)
 
 include(${PROJECT_SOURCE_DIR}/../../cmake/BuildLibrary.cmake)
 

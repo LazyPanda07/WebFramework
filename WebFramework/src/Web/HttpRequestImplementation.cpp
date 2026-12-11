@@ -84,6 +84,7 @@ namespace framework
 			dynamicResources.registerDynamicFunction(functionName, apiType, functionClass);
 		}
 #endif
+
 #ifdef __WITH_DOTNET_EXECUTORS__
 		if (apiType == json_settings::csharpExecutorKey)
 		{
@@ -92,13 +93,15 @@ namespace framework
 #endif
 	}
 
-	HttpRequestImplementation::HttpRequestImplementation(SessionsManager& session, BaseWebServer& serverReference, interfaces::IStaticFile& staticResources, interfaces::IDynamicFile& dynamicResources, sockaddr clientAddr, streams::IOSocketStream& stream) :
+	HttpRequestImplementation::HttpRequestImplementation(SessionsManager& session, BaseWebServer& serverReference, interfaces::IStaticFile& staticResources, interfaces::IDynamicFile& dynamicResources, sockaddr clientAddr, streams::IOSocketStream& stream, uint16_t port) :
 		session(session),
 		serverReference(serverReference),
 		stream(stream),
 		clientAddr(clientAddr),
 		staticResources(staticResources),
-		dynamicResources(dynamicResources)
+		dynamicResources(dynamicResources),
+		port(port),
+		state(interfaces::RequestState::waitRequest)
 	{
 
 	}
@@ -224,6 +227,12 @@ namespace framework
 			{
 				size_t findKey = cookies.find('=', offset);
 				size_t findValue = cookies.find("; ", offset);
+
+				if (findKey == std::string::npos || findValue == std::string::npos)
+				{
+					break;
+				}
+
 				std::string::const_iterator startKey = cookies.begin() + offset;
 				std::string::const_iterator endKey = cookies.begin() + findKey;
 				std::string::const_iterator startValue = endKey + 1;
@@ -302,6 +311,8 @@ namespace framework
 
 	void HttpRequestImplementation::streamFile(const char* filePath, interfaces::IHttpResponse* response, const char* fileName, size_t chunkSize)
 	{
+		static std::string webFrameworkVersion = std::format("WebFramework {}", WebFramework::getVersion());
+
 		std::unique_ptr<std::istream> fileStream = staticResources.getFileStream(filePath);
 		std::streamsize fileSize = fileStream->tellg();
 
@@ -315,7 +326,7 @@ namespace framework
 			headers
 			(
 				"Date", HttpResponseImplementation::getFullDate(),
-				"Server", "WebFramework-Server",
+				"Server", webFrameworkVersion,
 				"Content-Type", "application/octet-stream",
 				"Content-Disposition", std::format(R"(attachment; filename="{}")", fileName),
 				"Connection", "keep-alive",
@@ -368,13 +379,15 @@ namespace framework
 		web::HttpBuilder builder;
 
 		{
+			static std::string webFrameworkVersion = std::format("WebFramework {}", WebFramework::getVersion());
+
 			size_t chunkSize = 0;
 			const char* chunk = getChunk(chunkGenerator, &chunkSize);
 
 			builder = web::HttpBuilder().chunk(std::string_view(chunk, chunkSize)).partialChunks().responseCode(web::ResponseCodes::ok).headers
 			(
 				"Date", HttpResponseImplementation::getFullDate(),
-				"Server", "WebFramework-Server",
+				"Server", webFrameworkVersion,
 				"Connection", "keep-alive"
 			);
 		}
@@ -544,9 +557,14 @@ namespace framework
 		return web::BaseTCPServer::getClientPortV4(clientAddr);
 	}
 
-	uint16_t HttpRequestImplementation::getServerPort() const
+	uint16_t HttpRequestImplementation::getServerPort(uint64_t index) const
 	{
-		return serverReference.getServerPortV4();
+		return serverReference.getServerPort(index);
+	}
+
+	uint16_t HttpRequestImplementation::getCurrentPort() const
+	{
+		return port;
 	}
 
 	const char* HttpRequestImplementation::getRouteStringParameter(const char* routeParameterName) const
@@ -596,8 +614,7 @@ namespace framework
 		}
 
 		auto decodedToken = jwt::decode(token);
-		auto verifier = jwt::verify()
-			.allow_algorithm(jwt::algorithm::hs256(utility::getEnvironmentVariable(serverReference.getFrameworkInstance().getJwtSecretName())));
+		auto verifier = jwt::verify().allow_algorithm(jwt::algorithm::hs256(utility::getEnvironmentVariable(serverReference.getFrameworkInstance().getJwtSecretName())));
 		std::error_code code;
 
 		verifier.verify(decodedToken, code);
@@ -626,14 +643,35 @@ namespace framework
 		return &serverReference.getFrameworkInstance();
 	}
 
+	void HttpRequestImplementation::setRequestState(interfaces::RequestState state)
+	{
+		this->state = state;
+	}
+
+	interfaces::RequestState HttpRequestImplementation::getRequestState() const
+	{
+		return state;
+	}
+
 	interfaces::IDatabase* HttpRequestImplementation::getOrCreateDatabase(const char* databaseName, const char* databaseImplementationName)
 	{
-		return databases.emplace_back(new DatabaseImplementation(serverReference.getFrameworkInstance().getDatabasesManager().getOrCreateDatabase(databaseName, databaseImplementationName)));
+		WebFramework& instance = serverReference.getFrameworkInstance();
+
+		return databases.emplace_back(new DatabaseImplementation(instance.getDatabasesManager().getOrCreateDatabase(databaseName, databaseImplementationName)));
+	}
+
+	interfaces::IDatabase* HttpRequestImplementation::constructDatabase(const char* databaseName, const char* constructData, const char* databaseImplementationName)
+	{
+		WebFramework& instance = serverReference.getFrameworkInstance();
+
+		return databases.emplace_back(new DatabaseImplementation(instance.getDatabasesManager().constructDatabase(databaseName, constructData, databaseImplementationName)));
 	}
 
 	interfaces::IDatabase* HttpRequestImplementation::getDatabase(const char* databaseName, const char* databaseImplementationName) const
 	{
-		return databases.emplace_back(new DatabaseImplementation(serverReference.getFrameworkInstance().getDatabasesManager().getDatabase(databaseName, databaseImplementationName)));
+		WebFramework& instance = serverReference.getFrameworkInstance();
+
+		return databases.emplace_back(new DatabaseImplementation(instance.getDatabasesManager().getDatabase(databaseName, databaseImplementationName)));
 	}
 
 	HttpRequestImplementation::~HttpRequestImplementation()

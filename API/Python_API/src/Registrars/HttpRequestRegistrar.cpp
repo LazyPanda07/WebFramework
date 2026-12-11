@@ -19,6 +19,11 @@ namespace registrar
 	{
 		using namespace py::literals;
 
+		py::enum_<framework::RequestState>(m, "RequestState")
+			.value("IN_PROGRESS", framework::RequestState::inProgress)
+			.value("COMPLETE", framework::RequestState::complete)
+			.export_values();
+
 		py::class_<framework::HttpRequest>(m, "HttpRequest")
 			.def
 			(
@@ -45,12 +50,14 @@ namespace registrar
 				}
 			)
 			.def("set_attribute", &framework::HttpRequest::setAttribute, "name"_a, "value"_a)
+			.def("set_request_state", &framework::HttpRequest::setRequestState, "state"_a)
 			.def("get_attribute", &framework::HttpRequest::getAttribute)
 			.def("delete_session", &framework::HttpRequest::deleteSession)
 			.def("remove_attribute", &framework::HttpRequest::removeAttribute, "name"_a)
 			.def("get_cookies", &framework::HttpRequest::getCookies)
 			.def("get_multiparts", &framework::HttpRequest::getMultiparts)
 			.def("get_large_data", &framework::HttpRequest::getLargeData)
+			.def("get_request_state", &framework::HttpRequest::getRequestState)
 			.def
 			(
 				"send_asset_file",
@@ -86,7 +93,7 @@ file_name : str
 			)
 			.def
 			(
-				"send_dynamic_file", 
+				"send_dynamic_file",
 				[](framework::HttpRequest& self, std::string_view filePath, framework::HttpResponse& response, py::dict arguments, std::string_view fileName)
 				{
 					py::module_ json = py::module_::import("json");
@@ -146,11 +153,28 @@ file_name : str
 				}
 			)
 			.def("get_chunks", &framework::HttpRequest::getChunks)
+			.def
+			(
+				"get_chunks_as_bytes",
+				[](const framework::HttpRequest& self) -> std::vector<py::bytes>
+				{
+					const std::vector<std::string>& chunks = self.getChunks();
+					std::vector<py::bytes> result;
+
+					for (std::string_view chunk : chunks)
+					{
+						result.emplace_back(chunk);
+					}
+
+					return result;
+				}
+			)
 			.def("get_raw_request", &framework::HttpRequest::getRawRequest)
 			.def("get_client_ip_v4", &framework::HttpRequest::getClientIpV4)
 			.def("get_server_ip_v4", &framework::HttpRequest::getServerIpV4)
 			.def("get_client_port", &framework::HttpRequest::getClientPort)
-			.def("get_server_port", &framework::HttpRequest::getServerPort)
+			.def("get_server_port", &framework::HttpRequest::getServerPort, "index"_a = 0)
+			.def("get_current_port", &framework::HttpRequest::getCurrentPort)
 			.def("get_string_route_parameter", &framework::HttpRequest::getRouteParameter<std::string>, "route_parameter_name"_a)
 			.def("get_bool_route_parameter", &framework::HttpRequest::getRouteParameter<bool>, "route_parameter_name"_a)
 			.def("get_int_route_parameter", &framework::HttpRequest::getRouteParameter<int64_t>, "route_parameter_name"_a)
@@ -216,6 +240,10 @@ file_name : str
 					{
 						return self.getOrCreateDatabase<framework::SqliteDatabase>(databaseName);
 					}
+					else if (databaseImplementationClass.is(py::type::of<framework::PostgresDatabase>()))
+					{
+						return self.getOrCreateDatabase<framework::PostgresDatabase>(databaseName);
+					}
 					else if (databaseImplementationClass.is(py::type::of<framework::RedisDatabase>()))
 					{
 						return self.getOrCreateDatabase<framework::RedisDatabase>(databaseName);
@@ -229,6 +257,34 @@ file_name : str
 			)
 			.def
 			(
+				"construct_database",
+				[](framework::HttpRequest& self, std::string_view databaseName, std::string_view constructData, py::handle databaseImplementationClass)
+				{
+					if (databaseImplementationClass.is_none() || databaseImplementationClass.is(py::type::of<framework::DefaultDatabase>()))
+					{
+						return self.constructDatabase<framework::DefaultDatabase>(databaseName, constructData);
+					}
+					else if (databaseImplementationClass.is(py::type::of<framework::SqliteDatabase>()))
+					{
+						return self.constructDatabase<framework::SqliteDatabase>(databaseName, constructData);
+					}
+					else if (databaseImplementationClass.is(py::type::of<framework::PostgresDatabase>()))
+					{
+						return self.constructDatabase<framework::PostgresDatabase>(databaseName, constructData);
+					}
+					else if (databaseImplementationClass.is(py::type::of<framework::RedisDatabase>()))
+					{
+						return self.constructDatabase<framework::RedisDatabase>(databaseName, constructData);
+					}
+					else
+					{
+						throw std::runtime_error(std::format("Wrong database_implementation_class: {}", py::repr(databaseImplementationClass).cast<std::string>()));
+					}
+				},
+				"database_name"_a, "construct_data"_a, "database_implementation_class"_a = py::none()
+			)
+			.def
+			(
 				"get_database",
 				[](framework::HttpRequest& self, std::string_view databaseName, py::handle databaseImplementationClass)
 				{
@@ -239,6 +295,10 @@ file_name : str
 					else if (databaseImplementationClass.is(py::type::of<framework::SqliteDatabase>()))
 					{
 						return self.getDatabase<framework::SqliteDatabase>(databaseName);
+					}
+					else if (databaseImplementationClass.is(py::type::of<framework::PostgresDatabase>()))
+					{
+						return self.getDatabase<framework::PostgresDatabase>(databaseName);
 					}
 					else if (databaseImplementationClass.is(py::type::of<framework::RedisDatabase>()))
 					{
@@ -264,6 +324,10 @@ file_name : str
 					{
 						return self.getOrCreateTable<framework::SqliteDatabase>(databaseName, tableName, createTableQuery);
 					}
+					else if (databaseImplementationClass.is(py::type::of<framework::PostgresDatabase>()))
+					{
+						return self.getOrCreateTable<framework::PostgresDatabase>(databaseName, tableName, createTableQuery);
+					}
 					else if (databaseImplementationClass.is(py::type::of<framework::RedisDatabase>()))
 					{
 						return self.getOrCreateTable<framework::RedisDatabase>(databaseName, tableName, createTableQuery);
@@ -287,6 +351,10 @@ file_name : str
 					else if (databaseImplementationClass.is(py::type::of<framework::SqliteDatabase>()))
 					{
 						return self.getTable<framework::SqliteDatabase>(databaseName, tableName);
+					}
+					else if (databaseImplementationClass.is(py::type::of<framework::PostgresDatabase>()))
+					{
+						return self.getTable<framework::PostgresDatabase>(databaseName, tableName);
 					}
 					else if (databaseImplementationClass.is(py::type::of<framework::RedisDatabase>()))
 					{

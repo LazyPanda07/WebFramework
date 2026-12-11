@@ -1,42 +1,26 @@
 #include "Web/HttpResponseImplementation.h"
 
 #include <chrono>
-#include <ctime>
-
-#ifdef __LINUX__
-#include <strings.h>
-#else
-#include <string.h>
-#endif
 
 #include <Log.h>
 #include <HttpParser.h>
+
+#include "Framework/WebFramework.h"
 
 namespace framework
 {
 	std::string HttpResponseImplementation::getFullDate()
 	{
-		constexpr size_t resultSize = 64;
-
-		std::time_t seconds = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-		std::tm time;
-
-#ifdef __LINUX__
-		gmtime_r(&seconds, &time);
-#else
-		gmtime_s(&time, &seconds);
-#endif
-
-		char result[resultSize]{};
-
-		if (std::strftime(result, sizeof(result), "%a, %d %b %Y %H:%M:%S %Z", &time) == 0)
+		try
 		{
-			Log::error("Can't put time into buffer", "LogTime");
+			return std::format("{:%a, %d %b %Y %H:%M:%S} GMT", std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
+		}
+		catch (const std::format_error& e)
+		{
+			Log::error("Can't format HTTP date: {}", "LogTime", e.what());
 
 			return "";
 		}
-
-		return result;
 	}
 
 	HttpResponseImplementation::HttpResponseImplementation()
@@ -49,6 +33,11 @@ namespace framework
 		this->builder = builder;
 
 		return *this;
+	}
+
+	void HttpResponseImplementation::setBody(std::string&& body) noexcept
+	{
+		this->body = std::move(body);
 	}
 
 	void HttpResponseImplementation::setHTTPVersion(const char* version)
@@ -139,6 +128,16 @@ namespace framework
 		return isValid;
 	}
 
+	const char* HttpResponseImplementation::getBody() const
+	{
+		return body.data();
+	}
+
+	size_t HttpResponseImplementation::getBodySize() const
+	{
+		return body.size();
+	}
+
 	HttpResponseImplementation::operator bool() const
 	{
 		return this->getIsValid();
@@ -146,6 +145,8 @@ namespace framework
 
 	streams::IOSocketStream& operator << (streams::IOSocketStream& stream, HttpResponseImplementation& response)
 	{
+		static std::string webFrameworkVersion = std::format("WebFramework {}", WebFramework::getVersion());
+
 		if (!response)
 		{
 			return stream;
@@ -156,7 +157,7 @@ namespace framework
 		response.builder.headers
 		(
 			"Date", HttpResponseImplementation::getFullDate(),
-			"Server", "WebFramework"
+			"Server", webFrameworkVersion
 		);
 
 		if (response.body.size())

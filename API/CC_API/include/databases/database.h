@@ -7,8 +7,8 @@ typedef void* database_t;
 /**
  * @brief Tries to get table from database or create if can't get
  * @param implementation database_t instance
- * @param tableName Name of table
- * @param createTableQuery Create table query if can't get table
+ * @param table_name Name of table
+ * @param create_table_query Create table query if can't get table. Can be NULL or empty for getting existing table
  * @param result table_t instance
  * @return Error if occurred
  */

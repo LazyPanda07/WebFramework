@@ -1,7 +1,8 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(WEB_FRAMEWORK_EXPORT_TARGETS WebFrameworkTargets)
 set(WEB_FRAMEWORK_EXPORT_TARGETS_FILE WebFrameworkTargets.cmake)
 set(WEB_FRAMEWORK_EXPORT_TARGETS_NAMESPACE WebFramework::)
@@ -27,9 +28,11 @@ option(WITH_STACKTRACE "Build with Boost::stacktrace" OFF)
 option(WITH_PYTHON_EXECUTORS "Build with Python Executors" ON)
 option(WITH_DOTNET_EXECUTORS "Build with .NET Executors" ON)
 option(WITH_UNITY_BUILD "Build few .cpp at once" ON)
+option(WITH_ZLIB "Build with zlib" ON)
+option(WITH_BROTLI "Build with brotli" ON)
 option(AS_DEPENDENCY "Change install paths for FetchContent or add_subdirectory usage" OFF)
 
-project(WebFramework VERSION 3.4.2)
+project(WebFramework VERSION 3.5.0)
 
 set(SHARED_LIBRARY_PROJECT_NAME ${PROJECT_NAME})
 
@@ -127,10 +130,31 @@ add_library(
 	WebFramework/src/ServeLoops/ServeLoop.cpp
 	WebFramework/src/ServeLoops/HttpServeLoop.cpp
 	WebFramework/src/ServeLoops/WebSocketServeLoop.cpp
+	WebFramework/src/Encoders/Encoder.cpp
+	WebFramework/src/Encoders/GzipEncoder.cpp
+	WebFramework/src/Encoders/BrotliEncoder.cpp
 )
 
 if (${WITH_STACKTRACE})
 	add_definitions(-D__WITH_STACKTRACE__)
+endif()
+
+if (${WITH_ZLIB})
+	list(APPEND 3RDPARTY_LIBS zlibstatic)
+
+	add_definitions(-D__WITH_ZLIB__)
+endif()
+
+if (${WITH_BROTLI})
+	list(APPEND 3RDPARTY_LIBS brotlienc brotlidec brotlicommon)
+
+	add_definitions(-D__WITH_BROTLI__)
+endif()
+
+if (UNIX)
+	list(APPEND 3RDPARTY_LIBS pq pgport_shlib pgcommon_shlib)
+elseif(WIN32)
+	list(APPEND 3RDPARTY_LIBS libpq)
 endif()
 
 if (UNIX)
@@ -164,6 +188,12 @@ if (UNIX)
 			${PROJECT_NAME} PRIVATE
 			-rdynamic
 		)
+
+		set_target_properties(
+			${PROJECT_NAME} PROPERTIES
+			BUILD_RPATH  "$ORIGIN"
+			INSTALL_RPATH "$ORIGIN"
+        )
 	endif()
 elseif (WIN32)
 	add_definitions(-DNOMINMAX)
@@ -201,7 +231,7 @@ if (DEFINED ENV{MARCH} AND NOT "$ENV{MARCH}" STREQUAL "")
 	target_compile_options(${PROJECT_NAME} PRIVATE -march=$ENV{MARCH})
 endif()
 
-if (CMAKE_GENERATOR MATCHES "Visual Studio")
+if ("${CMAKE_GENERATOR}" MATCHES "Visual Studio")
 	target_compile_options(${PROJECT_NAME} PUBLIC "/MP")
 endif()
 
@@ -210,7 +240,6 @@ add_subdirectory(WebFrameworkCore)
 add_subdirectory(WebFrameworkExecutors)
 add_subdirectory(BaseTCPServer)
 add_subdirectory(ThreadPool)
-add_subdirectory(INIParser)
 add_subdirectory(Log)
 add_subdirectory(SHA256)
 add_subdirectory(UtilityLibrary)
@@ -223,12 +252,6 @@ add_subdirectory(FileManager) # has ThreadPool as dependency
 target_include_directories(
 	${PROJECT_NAME} PUBLIC
 	WebFramework/include/
-	WebFrameworkCore/src/
-	WebFrameworkExecutors/src/
-	BaseTCPServer/src/
-	INIParser/src/
-	Log/src/
-	SHA256/src/
 	${ADDITIONAL_INCLUDES}
 )
 
@@ -236,6 +259,7 @@ target_link_directories(
 	${PROJECT_NAME} PUBLIC
 	${SQLITE_LIBRARY_PATH}
 	${HIREDIS_LIBRARY_PATH}
+	${POSTGRES_LIBRARY_PATH}
 	${ADDITIONAL_LIB_DIRS}
 )
 
@@ -245,7 +269,6 @@ target_link_libraries(
 	WebFrameworkExecutors
 	BaseTCPServer
 	FileManager
-	INIParser
 	Localization
 	Log
 	Networks
@@ -268,11 +291,15 @@ if (${AS_DEPENDENCY})
 
 			list(APPEND SHARED_LIBRARIES FileManager Localization Log sqlite3)
 
+			if (WIN32)
+				list(APPEND SHARED_LIBRARIES libpq)
+			endif()
+
 			foreach(SHARED_LIBRARY IN LISTS SHARED_LIBRARIES)
 				if (UNIX)
-					file(COPY ${CMAKE_INSTALL_PREFIX}/lib/lib${SHARED_LIBRARY}.so DESTINATION DESTINATION ${CMAKE_INSTALL_PREFIX})
+					file(COPY ${CMAKE_INSTALL_PREFIX}/lib/lib${SHARED_LIBRARY}.so DESTINATION ${CMAKE_INSTALL_PREFIX})
 				else()
-					file(COPY ${CMAKE_INSTALL_PREFIX}/dll/${SHARED_LIBRARY}.dll DESTINATION DESTINATION ${CMAKE_INSTALL_PREFIX})
+					file(COPY ${CMAKE_INSTALL_PREFIX}/dll/${SHARED_LIBRARY}.dll DESTINATION ${CMAKE_INSTALL_PREFIX})
 				endif()
 			endforeach()
 
@@ -303,6 +330,7 @@ endif()
 install(
 	CODE [[
 		set(TEMP "")
+
 		if (UNIX)
 			file(GLOB_RECURSE TEMP "${CMAKE_INSTALL_PREFIX}/lib/*.a")
 
@@ -330,6 +358,7 @@ install(
 		file(REMOVE_RECURSE "${CMAKE_INSTALL_PREFIX}/lib/vendor")
 		file(REMOVE_RECURSE "${CMAKE_INSTALL_PREFIX}/lib/cmake")
 		file(REMOVE_RECURSE "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig")
+		file(REMOVE_RECURSE "${CMAKE_INSTALL_PREFIX}/share")
 	]]
 )
 install(

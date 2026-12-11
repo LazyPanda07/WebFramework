@@ -4,7 +4,6 @@
 #include "Exceptions/SslException.h"
 #include "Exceptions/APIException.h"
 #include "Http/HttpsNetwork.h"
-#include "Utility/LargeFileHandlers/ThreadPoolHandler.h"
 #include "Utility/Utils.h"
 #include "Framework/WebFramework.h"
 
@@ -16,7 +15,8 @@ namespace framework
 		std::function<void()>&& cleanup,
 		const serve_loop::HttpServeLoop::HttpServeTaskSignature& serveTask,
 		ThreadPoolWebServer& server,
-		DWORD timeout
+		DWORD timeout,
+		uint16_t port
 	) :
 		cleanup(std::move(cleanup)),
 		isBusy(false),
@@ -85,7 +85,9 @@ namespace framework
 				*server.executorsManager,
 				address,
 				server.additionalSettings,
-				events
+				events,
+				port,
+				json_settings_values::threadPoolWebServerTypeValue
 			);
 	}
 
@@ -116,11 +118,6 @@ namespace framework
 			{
 				return false;
 			}
-		}
-
-		if (!loop->getStream().getNetwork().isDataAvailable())
-		{
-			return false;
 		}
 
 		return serve_loop::ServeLoop::runLoop(loop, events) || loop->getStream().eof();
@@ -169,9 +166,9 @@ namespace framework
 		}
 	}
 
-	void ThreadPoolWebServer::clientConnection(const std::string& ip, SOCKET clientSocket, sockaddr address, std::function<void()>& cleanup) //-V688
+	void ThreadPoolWebServer::clientConnection(const std::string& ip, SOCKET clientSocket, uint16_t port, sockaddr address, std::function<void()>& cleanup) //-V688
 	{
-		const std::optional<WebFramework::HttpsData>& httpsData = frameworkInstance.getHttpsData();
+		const std::optional<WebFramework::HttpsData>& httpsData = frameworkInstance.getHttpsData(port);
 		SSL* ssl = nullptr;
 
 		try
@@ -206,7 +203,8 @@ namespace framework
 					std::move(cleanup),
 					&ExecutorServer::serveTask,
 					*this,
-					timeout
+					timeout,
+					port
 				)
 			);
 		}
@@ -235,7 +233,7 @@ namespace framework
 		const json::JsonParser& configuration,
 		std::unordered_map<std::string, utility::JSONSettingsParser::ExecutorSettings>&& executorsSettings,
 		std::string_view ip,
-		std::string_view port,
+		const std::vector<std::string>& ports,
 		DWORD timeout,
 		const std::vector<std::string>& pathToSources,
 		const utility::AdditionalServerSettings& additionalSettings,
@@ -245,7 +243,7 @@ namespace framework
 	) :
 		BaseTCPServer
 		(
-			port,
+			ports,
 			ip,
 			timeout,
 			false,

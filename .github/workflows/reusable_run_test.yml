@@ -59,9 +59,21 @@ jobs:
     env:
       actual-python-version: ''
       runtimes: ''
-      windows-redis-version: 7.4.6
+      windows-redis-version: 8.0.5
+      postgres-version: 17
+      POSTGRES_PASSWORD: root
 
     steps:
+    - name: Start Postgres on Windows
+      if: ${{ inputs.os == 'windows-latest' }}
+      run: |
+          Set-Service postgresql-x64-${{ env.postgres-version }} -StartupType Manual
+          Start-Service postgresql-x64-${{ env.postgres-version }}
+
+    - name: Start Postgres on LinuxARM
+      if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
+      run: sudo docker run -d -e POSTGRES_PASSWORD=${{ env.POSTGRES_PASSWORD }} -e POSTGRES_USER=postgres -e POSTGRES_DB=test_database -p 5432:5432 postgres:${{ env.postgres-version }}
+      
     - name: Prepare download artifact name from Windows
       if: ${{ inputs.os == 'windows-latest' }}
       shell: bash
@@ -70,18 +82,9 @@ jobs:
         echo "DOWNLOAD_ARTIFACT_NAME=Windows" >> ${GITHUB_ENV}
         echo "DOWNLOAD_EXECUTORS_ARTIFACT_NAME=WindowsExecutors-${{ inputs.executors-api }}" >> ${GITHUB_ENV}
         echo "DOWNLOAD_TESTS_ARTIFACT_NAME=WindowsTests" >> ${GITHUB_ENV}
-
-    - name: Prepare download artifact name from Linux
-      if: ${{ inputs.os == 'ubuntu-latest' }}
-      shell: bash
-      run: |
-        echo "CURRENT_OS=Linux" >> ${GITHUB_ENV}
-        echo "DOWNLOAD_ARTIFACT_NAME=Linux" >> ${GITHUB_ENV}
-        echo "DOWNLOAD_EXECUTORS_ARTIFACT_NAME=LinuxExecutors-${{ inputs.executors-api }}" >> ${GITHUB_ENV}
-        echo "DOWNLOAD_TESTS_ARTIFACT_NAME=LinuxTests" >> ${GITHUB_ENV}
-    
+        
     - name: Prepare download artifact name from LinuxARM
-      if: ${{ inputs.os == 'ubuntu-24.04-arm' }}
+      if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
       shell: bash
       run: |
         echo "CURRENT_OS=LinuxARM" >> ${GITHUB_ENV}
@@ -100,8 +103,8 @@ jobs:
       if: ${{ inputs.python-version == '' && contains(inputs.test-script, 'python') }}
       shell: bash
       run: |
-        echo "DOWNLOAD_ARTIFACT_NAME=${DOWNLOAD_ARTIFACT_NAME}-WITH_PYTHON_EXECUTORS=ON-BUILD_PYTHON_API=ON-3.14" >> ${GITHUB_ENV}
-        echo "actual-python-version=3.14" >> ${GITHUB_ENV}
+        echo "DOWNLOAD_ARTIFACT_NAME=${DOWNLOAD_ARTIFACT_NAME}-WITH_PYTHON_EXECUTORS=ON-BUILD_PYTHON_API=ON-3.15" >> ${GITHUB_ENV}
+        echo "actual-python-version=3.15" >> ${GITHUB_ENV}
 
     - name: Prepare download artifact name if no Python and no test script using
       if: ${{ inputs.python-version == '' && !contains(inputs.test-script, 'python') }}
@@ -157,14 +160,14 @@ jobs:
         tag: ${{ env.windows-redis-version }}
         fileName: Redis-${{ env.windows-redis-version }}-Windows-x64-msys2.zip
 
-    - name: Install Redis on Linux
-      if: ${{ inputs.os == 'ubuntu-latest' || inputs.os == 'ubuntu-24.04-arm' }}
+    - name: Install Redis on LinuxARM
+      if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
       run: |
         sudo apt update
         sudo apt install -y redis-server
-
+        
     - name: Install .NET 10.0
-      if: ${{ inputs.dotnet && inputs.os == 'ubuntu-24.04-arm' }}
+      if: ${{ inputs.dotnet && inputs.os == 'ubuntu-26.04-arm' }}
       run: sudo apt install -y dotnet-sdk-10.0
 
     - name: Download ${{ env.DOWNLOAD_ARTIFACT_NAME }}
@@ -200,13 +203,18 @@ jobs:
         python -m pip install WebFrameworkLibrary/api/python_api/dist/*.whl
         echo "runtimes=--runtimes python" >> ${GITHUB_ENV}
 
+    - name: Install wait-for-service[redis] in Windows
+      if: ${{ inputs.os == 'windows-latest' }}
+      run: python -m pip install wait-for-service[redis]
+
+    - name: Install wait-for-service[redis] in LinuxARM
+      if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
+      run: python3 -m pip install wait-for-service[redis]
+
     - name: Append .net runtime
       if: ${{ inputs.dotnet == true || contains(inputs.test-script, 'csharp') }}
       shell: bash
       run: echo "runtimes=${{ env.runtimes }} --runtimes .net" >> ${GITHUB_ENV}
-
-    - name: Install wait-for-service[redis]
-      run: python -m pip install wait-for-service[redis]
 
     - name: Merge artifacts
       shell: bash
@@ -223,6 +231,23 @@ jobs:
             cp -rf WebFrameworkLibrary/dll/* Tests
           fi
           
+    - name: Check Postgres on Windows
+      if: ${{ inputs.os == 'windows-latest' }}
+      run: |
+        & "$env:PGBIN\pg_isready.exe" -h localhost -p 5432
+
+        if ($LASTEXITCODE -ne 0) {
+          throw "PostgreSQL is not ready"
+        }
+
+    - name: Initialize Postgres database on Windows
+      if: ${{ inputs.os == 'windows-latest' }}
+      shell: bash
+      run: |
+          export PGPASSWORD="${{ env.POSTGRES_PASSWORD }}"
+
+          "${PGBIN}/createdb" -h localhost -U postgres test_database
+
     - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on Windows
       if: ${{ inputs.os == 'windows-latest' }}
       shell: cmd
@@ -233,8 +258,8 @@ jobs:
         wait-for-service redis://localhost:10010
         .\${{ inputs.test-script }} ${{ inputs.web-framework-config }}
     
-    - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on Linux
-      if: ${{ inputs.os == 'ubuntu-latest' || inputs.os == 'ubuntu-24.04-arm' }}
+    - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on LinuxARM
+      if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
       working-directory: Tests
       shell: bash
       run: |

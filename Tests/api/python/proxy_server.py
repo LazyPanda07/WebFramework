@@ -2,7 +2,7 @@ import argparse
 
 from web_framework_api import *
 
-def print_running_state():
+def print_running_state(listen_port):
     print("Server is running...")
 
 if __name__ == '__main__':
@@ -15,7 +15,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     try:
-        initialize_web_framework("WebFramework")
+        initialize_web_framework("./WebFramework")
 
         config = Config(args.config)
 

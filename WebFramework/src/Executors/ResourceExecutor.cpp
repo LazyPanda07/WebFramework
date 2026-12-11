@@ -40,16 +40,23 @@ static constexpr std::array<std::string_view, HtmlErrors::HtmlErrorsSize> htmlEr
 	framework::asset::getBadGatewayError()
 };
 
-static constexpr std::array<std::pair<std::string_view, std::string_view>, 8> contentTypes =
+static constexpr std::array<std::pair<std::string_view, std::string_view>, 15> contentTypes =
 {
 	std::make_pair(".css", "text/css"),
 	std::make_pair(".js", "application/javascript"),
-	std::make_pair(".html", "text/html"),
-	std::make_pair(".woff2", "font/woff2"),
+	std::make_pair(".html", "text/html; charset=utf-8"),
+	std::make_pair(".md", "text/html; charset=utf-8"),
+	std::make_pair(".avif", "image/avif"),
+	std::make_pair(".png", "image/png"),
+	std::make_pair(".jpeg", "image/jpeg"),
+	std::make_pair(".jpg", "image/jpeg"),
 	std::make_pair(".svg", "image/svg+xml"),
 	std::make_pair(".webp", "image/webp"),
+	std::make_pair(".woff2", "font/woff2"),
 	std::make_pair(".json", "application/json"),
-	std::make_pair(".txt", "text/plain")
+	std::make_pair(".txt", "text/plain; charset=utf-8"),
+	std::make_pair(".pdf", "applications/pdf"),
+	std::make_pair(".xml", "applications/xml")
 };
 
 static void addContentType(std::string_view extension, framework::interfaces::IHttpResponse& response);
@@ -73,7 +80,7 @@ namespace framework
 			{
 				if (binaryAsset.is<std::string>())
 				{
-					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPath, threadPool, binaryAsset.get<std::string>(), true);
+					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPaths, threadPool, binaryAsset.get<std::string>(), true);
 
 					if (Log::isValid())
 					{
@@ -83,11 +90,11 @@ namespace framework
 				else
 				{
 					const std::string& path = binaryAsset[json_settings::pathKey].get<std::string>();
-					bool fullyLoad = true;
+					bool fullyLoad = false;
 
 					binaryAsset.tryGet<bool>(json_settings::fullyLoadKey, fullyLoad);
 
-					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPath, threadPool, path, fullyLoad);
+					singleBinaryAssetProviders.emplace_back(additionalSettings.assetsPaths, threadPool, path, fullyLoad);
 
 					if (Log::isValid())
 					{
@@ -103,8 +110,23 @@ namespace framework
 		webFrameworkObject.tryGet<bool>(json_settings::enableExceptionMessagesKey, enableExceptionMessages);
 	}
 
+	void ResourceExecutor::runStaticRenderer(std::string_view filePath, std::string& result, std::string* extension)
+	{
+		std::string tempExtension = std::filesystem::path(filePath).extension().string();
+
+		if (auto renderer = staticRenderers.find(tempExtension); renderer != staticRenderers.end())
+		{
+			result = renderer->second->render(result);
+		}
+
+		if (extension)
+		{
+			*extension = std::move(tempExtension);
+		}
+	}
+
 	ResourceExecutor::ResourceExecutor(const json::JsonParser& configuration, const utility::AdditionalServerSettings& additionalSettings, std::shared_ptr<threading::ThreadPool> threadPool) :
-		defaultAssetProvider(additionalSettings.assetsPath, threadPool),
+		defaultAssetProvider(additionalSettings.assetsPaths, threadPool),
 		wfdpRenderer(additionalSettings.templatesPath, additionalSettings.dynamicFunctionValidation),
 #ifdef NDEBUG
 		enableExceptionMessages(false)
@@ -114,9 +136,12 @@ namespace framework
 	{
 		file_manager::FileManager::getInstance().getCache().setCacheSize(additionalSettings.cachingSize);
 
-		if (!std::filesystem::exists(additionalSettings.assetsPath))
+		for (const std::filesystem::path& assetsPath : additionalSettings.assetsPaths)
 		{
-			std::filesystem::create_directories(additionalSettings.assetsPath);
+			if (!std::filesystem::exists(assetsPath))
+			{
+				std::filesystem::create_directories(assetsPath);
+			}
 		}
 
 		if (!std::filesystem::exists(wfdpRenderer.getPathToTemplates()))
@@ -251,18 +276,14 @@ namespace framework
 		}
 
 		std::string result = this->getFile(filePath);
+		std::string extension;
 
 		if (fileName.size())
 		{
 			response.addHeader("Content-Disposition", std::format(R"(attachment; filename="{}")", fileName).data());
 		}
 
-		std::string extension = std::filesystem::path(filePath).extension().string();
-
-		if (auto renderer = staticRenderers.find(extension); renderer != staticRenderers.end())
-		{
-			result = renderer->second->render(result);
-		}
+		this->runStaticRenderer(filePath, result, &extension);
 
 		addContentType(extension, response);
 
@@ -284,6 +305,7 @@ namespace framework
 		}
 
 		std::string result = this->getFile(filePath);
+		std::string extension;
 
 		wfdpRenderer.run(arguments, result);
 
@@ -292,7 +314,9 @@ namespace framework
 			response.addHeader("Content-Disposition", std::format(R"(attachment; filename="{}")", fileName).data());
 		}
 
-		addContentType(std::filesystem::path(filePath).extension().string(), response);
+		this->runStaticRenderer(filePath, result, &extension);
+
+		addContentType(extension, response);
 
 		response.setBody(result.data(), result.size());
 
@@ -314,10 +338,10 @@ namespace framework
 			{ json_settings::cxxExecutorKey,[](const std::any& function) { return std::make_unique<CXXDynamicFunction>(std::any_cast<void*>(function)); } },
 			{ json_settings::ccExecutorKey,[](const std::any& function) { return std::make_unique<CCDynamicFunction>(std::any_cast<void*>(function)); } },
 #ifdef __WITH_PYTHON_EXECUTORS__
-			{ json_settings::pythonExecutorKey, [](const std::any& function) { return std::make_unique<PythonDynamicFunction>(std::any_cast<void*>(function)); }},
+			{ json_settings::pythonExecutorKey, [](const std::any& function) { return std::make_unique<PythonDynamicFunction>(std::any_cast<void*>(function)); } },
 #endif
 #ifdef __WITH_DOTNET_EXECUTORS__
-			{ json_settings::csharpExecutorKey, [](const std::any& function) { return std::make_unique<CSharpDynamicFunction>(std::any_cast<char*>(function)); }},
+			{ json_settings::csharpExecutorKey, [](const std::any& function) { return std::make_unique<CSharpDynamicFunction>(std::any_cast<char*>(function)); } },
 #endif
 		};
 

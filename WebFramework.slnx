@@ -3,11 +3,14 @@
     <Platform Name="x64" />
   </Configurations>
   <Folder Name="/3rdparty/">
+    <File Path="3rdparty/CMakeLists.txt" />
+    <Project Path="3rdparty/brotli/brotli.vcxproj" Id="5f58ce38-f6dd-4937-a5ff-93a66c131ba1" />
     <Project Path="3rdparty/cmark-gfm/cmark-gfm.vcxproj" Id="66216d2f-5851-404b-af2a-da5f216f54af" />
     <Project Path="3rdparty/DotNetRuntime/DotNetRuntime.vcxproj" Id="c05c4838-8cf9-4965-9c91-b4cf4258576c" />
     <Project Path="3rdparty/jwt-cpp/jwt-cpp.vcxproj" Id="bc0468fd-f472-41f6-a738-0da0b7625c1e" />
     <Project Path="3rdparty/pybind11/pybind11.vcxproj" Id="fa38c2dc-a207-4048-8c9c-d75bfcacd77b" />
     <Project Path="3rdparty/rabbitmq-c/rabbitmq-c.vcxproj" Id="ac5c367b-f200-4731-8605-4d6fbfba6d7a" />
+    <Project Path="3rdparty/zlib/zlib.vcxproj" Id="8c1b832a-6ba3-4659-b49f-362bef8ae40e" />
   </Folder>
   <Folder Name="/API/">
     <File Path="API/CMakeLists.txt" />
@@ -20,7 +23,6 @@
     <Project Path="BaseTCPServer/BaseTCPServer.vcxproj" Id="d29045d5-a3e0-4b1f-bf3f-7a7395a22b13" />
     <Project Path="Databases/Databases.vcxproj" Id="2f9bd34b-de1c-4c0e-8131-8aa7274c0081" />
     <Project Path="FileManager/FileManager.vcxproj" Id="1eca0169-41dd-48b1-a53f-8355bae79b40" />
-    <Project Path="INIParser/INIParser.vcxproj" Id="ce5f5455-0e8a-49e8-be46-0a12ed898352" />
     <Project Path="Localization/Localization.vcxproj" Id="d2968ac9-bac3-4f25-9698-5c1cf6c4fa35" />
     <Project Path="Log/Log.vcxproj" Id="89755e92-d5a7-4fa6-b227-7ddc3bba9aa1" />
     <Project Path="Networks/HTTP/HTTP.vcxproj" Id="cd88b391-b7b9-47d5-af8d-153fcb2b5a2b" />

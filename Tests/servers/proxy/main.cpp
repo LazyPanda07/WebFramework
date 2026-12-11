@@ -13,7 +13,7 @@ int main(int argc, char** argv) try
 {
 	utility::parsers::ConsoleArgumentParser parser(argc, argv);
 
-	framework::utility::initializeWebFramework("WebFramework");
+	framework::utility::initializeWebFramework();
 
 	framework::utility::Config config(parser.get<std::string>("config"));
 
@@ -27,7 +27,7 @@ int main(int argc, char** argv) try
 	server.start
 	(
 		true,
-		[]()
+		[](uint16_t listenPort)
 		{
 			std::cout << "Server is running..." << std::endl;
 		}

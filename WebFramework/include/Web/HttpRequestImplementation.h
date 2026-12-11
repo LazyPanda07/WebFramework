@@ -62,6 +62,8 @@ namespace framework
 		interfaces::CLargeData largeData;
 		ExceptionData exceptionData;
 		mutable std::vector<interfaces::IDatabase*> databases;
+		uint16_t port;
+		interfaces::RequestState state;
 
 	private:
 		static bool isWebFrameworkDynamicPages(std::string_view filePath);
@@ -75,7 +77,7 @@ namespace framework
 		static void registerDynamicFunctionClassStatic(const char* functionName, const char* apiType, void* functionClass, interfaces::IDynamicFile& dynamicResources);
 
 	public:
-		HttpRequestImplementation(SessionsManager& session, BaseWebServer& serverReference, interfaces::IStaticFile& staticResources, interfaces::IDynamicFile& dynamicResources, sockaddr clientAddr, streams::IOSocketStream& stream);
+		HttpRequestImplementation(SessionsManager& session, BaseWebServer& serverReference, interfaces::IStaticFile& staticResources, interfaces::IDynamicFile& dynamicResources, sockaddr clientAddr, streams::IOSocketStream& stream, uint16_t port);
 
 		HttpRequestImplementation(HttpRequestImplementation&&) noexcept = default;
 
@@ -277,7 +279,9 @@ namespace framework
 		/// Get server's port
 		/// </summary>
 		/// <returns>server's port</returns>
-		uint16_t getServerPort() const override;
+		uint16_t getServerPort(uint64_t index) const override;
+
+		uint16_t getCurrentPort() const override;
 
 		const char* getRouteStringParameter(const char* routeParameterName) const override;
 
@@ -291,7 +295,13 @@ namespace framework
 
 		void* getWebFrameworkInstance() const override;
 
+		virtual void setRequestState(interfaces::RequestState state) override;
+
+		virtual interfaces::RequestState getRequestState() const override;
+
 		interfaces::IDatabase* getOrCreateDatabase(const char* databaseName, const char* databaseImplementationName) override;
+
+		interfaces::IDatabase* constructDatabase(const char* databaseName, const char* constructData, const char* databaseImplementationName) override;
 
 		interfaces::IDatabase* getDatabase(const char* databaseName, const char* databaseImplementationName) const override;
 

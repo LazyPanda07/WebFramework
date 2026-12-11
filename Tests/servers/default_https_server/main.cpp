@@ -5,7 +5,7 @@
 
 int main(int argc, char** argv) try
 {
-	framework::utility::initializeWebFramework("WebFramework");
+	framework::utility::initializeWebFramework();
 
 	framework::utility::Config config("default_https_server_config.json");
 	framework::WebFramework server(config);
@@ -20,7 +20,7 @@ int main(int argc, char** argv) try
 	server.start
 	(
 		true,
-		[]()
+		[](uint16_t listenPort)
 		{
 			std::cout << "Server is running..." << std::endl;
 		}

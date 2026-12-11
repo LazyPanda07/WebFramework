@@ -9,7 +9,7 @@
 #include <Windows.h>
 #endif
 
-void printRunningState()
+void print_running_state(uint16_t listenPort)
 {
 	printf("Server is running...\n");
 	fflush(stdout);
@@ -28,7 +28,7 @@ int main(int argc, char** argv)
 		}
 	}
 
-	wf_initialize_web_framework("WebFramework");
+	wf_initialize_web_framework("");
 
 	config_t config;
 	web_framework_t server;
@@ -65,7 +65,7 @@ int main(int argc, char** argv)
 		return -2;
 	}
 
-	exception = wf_start_web_framework_server(server, true, printRunningState);
+	exception = wf_start_web_framework_server(server, true, print_running_state);
 
 	if (exception)
 	{

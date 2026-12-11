@@ -172,6 +172,29 @@ class TokenGiverExecutor(StatelessExecutor):
         })
 
 
+class OngoingRequestExecutor(StatefulExecutor):
+    def __init__(self):
+        super().__init__()
+
+        self._current_value = 0
+        self._data: List[int] = []
+
+    def do_get(self, request: HttpRequest, response: HttpResponse) -> None:
+        if self._current_value == 0 or self._current_value == 1 or self._current_value == 2:
+            self._current_value += 1
+
+            self._data.append(self._current_value)
+
+        if self._current_value == 3:
+            response.set_body({
+                "data": self._data
+            })
+
+            request.set_request_state(RequestState.COMPLETE)
+        else:
+            request.set_request_state(RequestState.IN_PROGRESS)
+
+
 class WebSocketEcho(WebSocketExecutor):
     def on_receive(self, frame):
         return frame.get_payload()

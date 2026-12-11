@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:web_framework_flutter_api/config.dart';
 import 'package:web_framework_flutter_api/web_framework.dart';
@@ -53,7 +53,10 @@ class _AppState extends State<App> {
     try {
       config = await Config.fromPath("configs/config.json");
 
-      config.overrideConfigurationBoolean("usingLogging", false);
+      if (Platform.isAndroid) {
+        config.overrideConfigurationBoolean("usingLogging", false);
+      }
+
       config.overrideBasePath("${config.handler.assetsPath}/executors");
 
       _server = await WebFramework.fromConfig(config);
@@ -91,7 +94,7 @@ class _AppState extends State<App> {
         return;
       }
 
-      await _server!.stop(wait: true);
+      await _server!.stop();
 
       setState(() {
         _isRunning = false;
@@ -112,8 +115,7 @@ class _AppState extends State<App> {
     _recognizer?.dispose();
 
     if (_address.isNotEmpty) {
-      _recognizer = TapGestureRecognizer()
-        ..onTap = () => launchUrl(Uri.parse(_address));
+      _recognizer = TapGestureRecognizer()..onTap = () => launchUrl(Uri.parse(_address));
     } else {
       _recognizer = TapGestureRecognizer();
     }
@@ -127,8 +129,7 @@ class _AppState extends State<App> {
           Center(
             child: RichText(
                 text: TextSpan(children: [
-              TextSpan(
-                  text: _message, style: const TextStyle(color: Colors.black)),
+              TextSpan(text: _message, style: const TextStyle(color: Colors.black)),
               TextSpan(
                 text: _address,
                 style: const TextStyle(color: Colors.blue),
@@ -140,17 +141,13 @@ class _AppState extends State<App> {
             Center(
                 child: TextButton(
                     onPressed: stop,
-                    style: const ButtonStyle(
-                        backgroundColor: WidgetStatePropertyAll(Colors.blue),
-                        foregroundColor: WidgetStatePropertyAll(Colors.white)),
+                    style: const ButtonStyle(backgroundColor: WidgetStatePropertyAll(Colors.blue), foregroundColor: WidgetStatePropertyAll(Colors.white)),
                     child: const Text("Stop server")))
           else
             Center(
                 child: TextButton(
                     onPressed: start,
-                    style: const ButtonStyle(
-                        backgroundColor: WidgetStatePropertyAll(Colors.blue),
-                        foregroundColor: WidgetStatePropertyAll(Colors.white)),
+                    style: const ButtonStyle(backgroundColor: WidgetStatePropertyAll(Colors.blue), foregroundColor: WidgetStatePropertyAll(Colors.white)),
                     child: const Text("Start server")))
         ]),
       ),

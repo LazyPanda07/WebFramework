@@ -17,9 +17,9 @@
     <PackageTags>web;server;framework</PackageTags>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
-    <AssemblyVersion>3.4.2</AssemblyVersion>
-    <FileVersion>3.4.2</FileVersion>
-    <Version>3.4.2</Version>
+    <AssemblyVersion>3.5.0</AssemblyVersion>
+    <FileVersion>3.5.0</FileVersion>
+    <Version>3.5.0</Version>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
@@ -28,6 +28,7 @@
     <None Include="Windows/Localization.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
     <None Include="Windows/Log.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
     <None Include="Windows/sqlite3.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
+    <None Include="Windows/libpq.dll" Pack="true" PackagePath="runtimes/win-x64/native/" />
 
     <None Include="Linux/libWebFramework.so" Pack="true" PackagePath="runtimes/linux-x64/native/" />
     <None Include="Linux/libFileManager.so" Pack="true" PackagePath="runtimes/linux-x64/native/" />
@@ -65,6 +66,13 @@
 
   <ItemGroup>
     <None Update="JWT-CPP_LICENSE">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ZLIB_LICENSE">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>

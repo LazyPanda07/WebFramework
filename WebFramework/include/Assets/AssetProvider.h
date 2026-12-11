@@ -7,11 +7,11 @@ namespace framework::asset
 	class AssetProvider
 	{
 	protected:
-		const std::filesystem::path assetsPath;
+		const std::vector<std::filesystem::path> assetsPaths;
 		file_manager::FileManager& fileManager;
 
 	public:
-		AssetProvider(const std::filesystem::path& assetsPath, std::shared_ptr<threading::ThreadPool> threadPool);
+		AssetProvider(const std::vector<std::filesystem::path>& assetsPaths, std::shared_ptr<threading::ThreadPool> threadPool);
 
 		virtual bool exists(const std::filesystem::path& filePath) const = 0;
 
@@ -19,7 +19,7 @@ namespace framework::asset
 
 		virtual std::unique_ptr<std::istream> getAssetStream(std::string_view filePath) = 0;
 
-		virtual const std::filesystem::path& getPathToAsset() const = 0;
+		virtual const std::vector<std::filesystem::path>& getPathsToAssets() const = 0;
 
 		virtual ~AssetProvider() = default;
 	};
