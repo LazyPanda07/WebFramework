@@ -496,8 +496,7 @@ public static partial class Utils
 
 		if (exception != IntPtr.Zero)
 		{
-			// TODO: Throw exception
-			// throw new WebFrameworkException(exception);
+			throw new WebFrameworkException(exception);
 		}
 
 		string jsonData = Marshal.PtrToStringUTF8(getDataFromString(stringData))!;
@@ -568,8 +567,7 @@ public static partial class Utils
 
 		if (exception != IntPtr.Zero)
 		{
-			// TODO: Throw exception
-			// throw new WebFrameworkException(exception);
+			throw new WebFrameworkException(exception);
 		}
 
 		string jsonData = Marshal.PtrToStringUTF8(getDataFromString(stringData))!;
