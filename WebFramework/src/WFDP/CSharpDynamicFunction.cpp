@@ -47,12 +47,17 @@ namespace framework
 	std::string CSharpDynamicFunction::operator ()(const json::JsonObject& arguments) const
 	{
 		runtime::DotNetRuntime& runtime = runtime::RuntimesManager::get().getRuntime<runtime::DotNetRuntime>();
-		char* resultPtr = runtime.getCallDynamicFunction()(dynamicFunction, &arguments);
-		std::string result(resultPtr);
 
-		runtime.dealloc(resultPtr);
+		if (char* resultPtr = runtime.getCallDynamicFunction()(dynamicFunction, &arguments))
+		{
+			std::string result(resultPtr);
 
-		return result;
+			runtime.dealloc(resultPtr);
+
+			return result;
+		}
+
+		return "";
 	}
 
 	CSharpDynamicFunction::~CSharpDynamicFunction()
