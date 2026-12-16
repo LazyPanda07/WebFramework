@@ -16,23 +16,24 @@ public class AssetsExecutor : StatelessExecutor
 		string fileName = request.GetJson()["fileName"].GetString()!;
 		JsonObject arguments = [];
 
-		if (queryParameters.ContainsKey("data"))
+		if (queryParameters.TryGetValue("data", out string? data))
 		{
 			arguments["@print"] = new JsonObject()
 			{
-				["data"] = queryParameters["data"]
+				["data"] = data
 			};
 		}
 		else if (queryParameters.ContainsKey("first"))
 		{
+			JsonArray jsonData = [];
+
+			jsonData.Add(int.Parse(queryParameters["first"]));
+			jsonData.Add(int.Parse(queryParameters["second"]));
+			jsonData.Add(int.Parse(queryParameters["third"]));
+
 			arguments["@customFunction"] = new JsonObject()
 			{
-				["data"] = new JsonArray
-				(
-					int.Parse(queryParameters["first"]),
-					int.Parse(queryParameters["second"]),
-					int.Parse(queryParameters["third"])
-				)
+				["data"] = jsonData
 			};
 		}
 

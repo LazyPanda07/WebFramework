@@ -6,8 +6,8 @@ on:
 
 
 env:
-  deb-package-version: 3.5.0
-  deb-package-release-number: 25
+  deb-package-version: 3.5.1
+  deb-package-release-number: 26
   PYTHON_VERSION: 3.15
   TWINE_PYTHON_VERSION: 3.13
 

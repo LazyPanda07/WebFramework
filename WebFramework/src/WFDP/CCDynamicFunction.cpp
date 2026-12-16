@@ -1,7 +1,5 @@
 #include "WFDP/CCDynamicFunction.h"
 
-#include <Log.h>
-
 namespace framework
 {
 	CCDynamicFunction::CCDynamicFunction(const void* data) :
@@ -22,15 +20,18 @@ namespace framework
 			.weak = true
 		};
 
-		char* temp = function(object);
-		
-		std::string result = temp;
-
-		if (deleter)
+		if (char* temp = function(object))
 		{
-			deleter(temp);
+			std::string result(temp);
+
+			if (deleter)
+			{
+				deleter(temp);
+			}
+
+			return result;
 		}
-		
-		return result;
+
+		return "";
 	}
 }
