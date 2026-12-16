@@ -500,7 +500,16 @@ public static partial class Utils
 		}
 
 		string jsonData = Marshal.PtrToStringUTF8(getDataFromString(stringData))!;
-		JsonObject data = JsonNode.Parse(jsonData)!.AsObject();
+		JsonObject data;
+
+		try
+		{
+			data = JsonNode.Parse(jsonData)!.AsObject();
+		}
+		catch (Exception e)
+		{
+			throw new Exception($"Can't parse arguments for dynamic function: {jsonData}. Exception message: {e}");
+		}
 
 		deleteWebFrameworkString(stringData);
 
