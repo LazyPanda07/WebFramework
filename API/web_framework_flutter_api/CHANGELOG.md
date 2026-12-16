@@ -1,3 +1,6 @@
+## 3.5.1
+* Update WebFramework to v3.5.1
+
 ## 3.5.0
 * Update WebFramework to v3.5.0
 * Add Linux support
