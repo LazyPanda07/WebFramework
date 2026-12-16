@@ -127,7 +127,7 @@ jobs:
           cmake --install .
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Windows
         path: samples/build/bin
@@ -161,7 +161,7 @@ jobs:
           cmake --install .
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Linux
         path: samples/build/bin
@@ -195,7 +195,7 @@ jobs:
           make install/strip
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: Android
         path: |
@@ -234,7 +234,7 @@ jobs:
           cmake --install .
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: HelloExecutorWindows
         path: samples/build/bin/executors/*.dll
@@ -268,7 +268,7 @@ jobs:
           make install/strip
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: HelloExecutorAndroid
         path: |
@@ -305,7 +305,7 @@ jobs:
           cmake --install .
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: HelloExecutorLinux
         path: samples/build/bin/executors/*.so
@@ -330,7 +330,7 @@ jobs:
       uses: ilammy/msvc-dev-cmd@v1.13.0
       
     - name: Download assets
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: Windows
         path: Windows
@@ -353,7 +353,7 @@ jobs:
       run: mv Windows/*.dll API/web_framework_flutter_api/example/build/windows/x64/runner/Release/
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: WindowsFlutterSample
         path: API/web_framework_flutter_api/example/build/windows/x64/runner/Release/
@@ -371,7 +371,7 @@ jobs:
         submodules: recursive
 
     - name: Download executors
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: Android
         path: Android
@@ -393,7 +393,7 @@ jobs:
       run: flutter build apk --release --split-per-abi
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: AndroidFlutterSample
         path: API/web_framework_flutter_api/example/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
@@ -414,13 +414,13 @@ jobs:
         sudo apt install -y libgtk-3-dev
 
     - name: Install Flutter
-      uses: subosito/flutter-action@v2.16.0
+      uses: subosito/flutter-action@v2.24.0
       with:
         channel: stable
         flutter-version: ${{ env.FLUTTER_VERSION }}
         
     - name: Download assets
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: Linux
         path: Linux
@@ -440,7 +440,7 @@ jobs:
       run: mv Linux/*.so API/web_framework_flutter_api/example/build/linux/x64/release/bundle/lib/
       
     - name: Upload artifacts
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: LinuxFlutterSample
         path: API/web_framework_flutter_api/example/build/linux/x64/release/bundle/
@@ -672,7 +672,7 @@ jobs:
       run: echo "VERSION=$($($($(Select-String -Path .\WebFramework\include\Framework\WebFramework.h -Pattern version) -split '( = )')[4].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
 
     - name: Download artifacts
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       
     - name: Move samples
       run: |
