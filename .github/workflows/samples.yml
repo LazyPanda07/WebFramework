@@ -321,10 +321,13 @@ jobs:
         submodules: recursive
 
     - name: Install Flutter
-      uses: subosito/flutter-action@v2.16.0
-      with:
-        channel: stable
-        flutter-version: ${{ env.FLUTTER_VERSION }}
+      run: |
+        Invoke-WebRequest -Uri https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${{ env.FLUTTER_VERSION }}-stable.zip -OutFile flutter.zip
+        Expand-Archive -Path flutter.zip -DestinationPath . -Force
+
+    - name: Extend PATH
+      shell: bash
+      run: echo "$(pwd -W)/flutter/bin" >> "${GITHUB_PATH}"
 
     - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
