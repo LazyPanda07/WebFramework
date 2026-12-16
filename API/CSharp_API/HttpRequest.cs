@@ -800,7 +800,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// <param name="arguments"></param>
 	/// <returns></returns>
 	/// <exception cref="WebFrameworkException"></exception>
-	public byte[] ProcessDynamicFile(byte[] fileData, JsonObject? arguments = null)
+	public byte[] ProcessDynamicFile(byte[] fileData, JsonObject? arguments = null, JsonSerializerOptions? options = null)
 	{
 		IntPtr exception = IntPtr.Zero;
 		List<byte> result = [];
@@ -810,7 +810,7 @@ public sealed partial class HttpRequest(nint implementation)
 
 		if (arguments != null)
 		{
-			jsonParser = createJsonParserFromString(arguments.ToJsonString(), ref exception);
+			jsonParser = createJsonParserFromString(arguments.ToJsonString(options), ref exception);
 		}
 		else
 		{
@@ -1042,7 +1042,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// <param name="isBinary"></param>
 	/// <param name="fileName">Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required</param>
 	/// <exception cref="WebFrameworkException"></exception>
-	public void SendAssetFile(string filePath, HttpResponse response, JsonObject? arguments = null, string? fileName = null)
+	public void SendAssetFile(string filePath, HttpResponse response, JsonObject? arguments = null, string? fileName = null, JsonSerializerOptions? options = null)
 	{
 		IntPtr exception = IntPtr.Zero;
 		IntPtr jsonParser = IntPtr.Zero;
@@ -1050,7 +1050,7 @@ public sealed partial class HttpRequest(nint implementation)
 
 		if (arguments != null)
 		{
-			jsonParser = createJsonParserFromString(arguments.ToJsonString(), ref exception);
+			jsonParser = createJsonParserFromString(arguments.ToJsonString(options), ref exception);
 		}
 		else
 		{
@@ -1125,7 +1125,7 @@ public sealed partial class HttpRequest(nint implementation)
 	/// <param name="isBinary"></param>
 	/// <param name="fileName">Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required</param>
 	/// <exception cref="WebFrameworkException"></exception>
-	public void SendDynamicFile(string filePath, HttpResponse response, JsonObject? arguments = null, string? fileName = null)
+	public void SendDynamicFile(string filePath, HttpResponse response, JsonObject? arguments = null, string? fileName = null, JsonSerializerOptions? options = null)
 	{
 		IntPtr exception = IntPtr.Zero;
 		IntPtr jsonParser = IntPtr.Zero;
@@ -1133,7 +1133,7 @@ public sealed partial class HttpRequest(nint implementation)
 
 		if (arguments != null)
 		{
-			jsonParser = createJsonParserFromString(arguments.ToJsonString(), ref exception);
+			jsonParser = createJsonParserFromString(arguments.ToJsonString(options), ref exception);
 		}
 		else
 		{
