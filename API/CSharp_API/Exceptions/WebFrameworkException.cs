@@ -12,8 +12,8 @@ public sealed partial class WebFrameworkException(IntPtr implementation) : Excep
 {
 	private readonly IntPtr implementation = implementation;
 
-	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
-	private static partial string getErrorMessage(IntPtr implementation);
+	[LibraryImport(DLLHandler.LIBRARY_NAME)]
+	private static partial IntPtr getErrorMessage(IntPtr implementation); // char*
 
 	[LibraryImport(DLLHandler.LIBRARY_NAME)]
 	private static partial void deleteWebFrameworkException(IntPtr implementation);
@@ -22,6 +22,6 @@ public sealed partial class WebFrameworkException(IntPtr implementation) : Excep
 
 	public override string Message
 	{
-		get => getErrorMessage(implementation);
+		get => Marshal.PtrToStringUTF8(getErrorMessage(implementation))!;
 	}
 }
