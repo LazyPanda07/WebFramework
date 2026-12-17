@@ -1,3 +1,6 @@
+## 3.5.2
+* Update WebFramework to v3.5.2
+
 ## 3.5.1
 * Update WebFramework to v3.5.1
 
