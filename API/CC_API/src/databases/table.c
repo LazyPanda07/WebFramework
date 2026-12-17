@@ -22,11 +22,11 @@ web_framework_exception_t wf_delete_sql_result(table_t implementation, sql_resul
 	return exception;
 }
 
-web_framework_exception_t wf_get_table_name(table_t implementation, const char** result)
+web_framework_exception_t wf_get_table_name(table_t implementation, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getTableName)(void* implementation, void** exception);
+	typedef char* (*getTableName)(void* implementation, void** exception);
 
 	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getTableName, &exception);
 

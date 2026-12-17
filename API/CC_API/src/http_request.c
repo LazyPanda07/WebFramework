@@ -153,22 +153,22 @@ static void __fill_file_buffer(const char* data, size_t size, void* buffer)
 	memcpy(*result, data, size);
 }
 
-web_framework_exception_t wf_get_raw_parameters(http_request_t implementation, const char** rawParameters)
+web_framework_exception_t wf_get_raw_parameters(http_request_t implementation, char** rawParameters)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getRawParameters)(void* implementation, void** exception);
+	typedef char* (*getRawParameters)(void* implementation, void** exception);
 
 	*rawParameters = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRawParameters, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_method(http_request_t implementation, const char** method)
+web_framework_exception_t wf_get_method(http_request_t implementation, char** method)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getMethod)(void* implementation, void** exception);
+	typedef char* (*getMethod)(void* implementation, void** exception);
 
 	*method = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getMethod, &exception);
 
@@ -254,22 +254,22 @@ web_framework_exception_t wf_get_http_headers(http_request_t implementation, htt
 	return exception;
 }
 
-web_framework_exception_t wf_get_http_header(http_request_t implementation, const char* headerName, const char** result)
+web_framework_exception_t wf_get_http_header(http_request_t implementation, const char* headerName, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getHeader)(void* implementation, const char* headerName, void** exception);
+	typedef char* (*getHeader)(void* implementation, const char* headerName, void** exception);
 
 	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getHeader, headerName, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_http_body(http_request_t implementation, const char** body, size_t* bodySize)
+web_framework_exception_t wf_get_http_body(http_request_t implementation, char** body, size_t* bodySize)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getBody)(void* implementation, size_t* bodySize, void** exception);
+	typedef char* (*getBody)(void* implementation, size_t* bodySize, void** exception);
 
 	*body = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getBody, bodySize, &exception);
 
@@ -565,11 +565,11 @@ web_framework_exception_t wf_process_dynamic_file(http_request_t implementation,
 	return exception;
 }
 
-web_framework_exception_t wf_get_raw_request(http_request_t implementation, const char** rawRequest)
+web_framework_exception_t wf_get_raw_request(http_request_t implementation, char** rawRequest)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getRawRequest)(void* implementation, void** exception);
+	typedef char* (*getRawRequest)(void* implementation, void** exception);
 
 	*rawRequest = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRawRequest, &exception);
 
@@ -719,11 +719,11 @@ web_framework_exception_t wf_get_route_string_parameter(http_request_t implement
 	return exception;
 }
 
-web_framework_exception_t wf_get_token(http_request_t implementation, const char** result)
+web_framework_exception_t wf_get_token(http_request_t implementation, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getToken)(void* implementation, void** exception);
+	typedef char* (*getToken)(void* implementation, void** exception);
 
 	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getToken, &exception);
 

@@ -165,9 +165,9 @@ web_framework_exception_t wf_get_json_object_object(json_object_t* json_object, 
 	return exception;
 }
 
-web_framework_exception_t wf_get_json_object_string(json_object_t* json_object, const char** result)
+web_framework_exception_t wf_get_json_object_string(json_object_t* json_object, char** result)
 {
-	typedef const char* (*getJsonObjectString)(void* implementation, void** exception);
+	typedef char* (*getJsonObjectString)(void* implementation, void** exception);
 
 	web_framework_exception_t exception = NULL;
 	void* implementation = json_object->implementation;

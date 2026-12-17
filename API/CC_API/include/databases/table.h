@@ -8,4 +8,4 @@ web_framework_exception_t wf_execute_query(table_t implementation, const char* q
 
 web_framework_exception_t wf_delete_sql_result(table_t implementation, sql_result_t result);
 
-web_framework_exception_t wf_get_table_name(table_t implementation, const char** result);
+web_framework_exception_t wf_get_table_name(table_t implementation, char** result);

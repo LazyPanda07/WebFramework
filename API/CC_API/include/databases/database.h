@@ -39,7 +39,7 @@ web_framework_exception_t wf_contains_table(database_t implementation, const cha
  * @param result database_t name
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_database_name(database_t implementation, const char** result);
+web_framework_exception_t wf_get_database_name(database_t implementation, char** result);
 
 /**
  * @brief Get database file name
@@ -47,4 +47,4 @@ web_framework_exception_t wf_get_database_name(database_t implementation, const 
  * @param result database_t file name
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_database_file_name(database_t implementation, const char** result);
+web_framework_exception_t wf_get_database_file_name(database_t implementation, char** result);

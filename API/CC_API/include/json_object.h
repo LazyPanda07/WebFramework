@@ -103,7 +103,7 @@ web_framework_exception_t wf_get_json_object_object(json_object_t* json_object, 
  * @param result Result string
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_json_object_string(json_object_t* json_object, const char** result);
+web_framework_exception_t wf_get_json_object_string(json_object_t* json_object, char** result);
 
 /**
  * @brief Get integer

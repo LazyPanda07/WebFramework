@@ -132,11 +132,11 @@ web_framework_exception_t wf_get_configuration(config_t implementation, web_fram
 	return exception;
 }
 
-web_framework_exception_t wf_get_raw_configuration(config_t implementation, const char** raw_configuration)
+web_framework_exception_t wf_get_raw_configuration(config_t implementation, char** raw_configuration)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef void* (*getRawConfiguration)(void* implementation, void** exception);
+	typedef char* (*getRawConfiguration)(void* implementation, void** exception);
 
 	*raw_configuration = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRawConfiguration, &exception);
 
