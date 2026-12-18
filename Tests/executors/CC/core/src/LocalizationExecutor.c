@@ -9,7 +9,7 @@ DEFINE_EXECUTOR_METHOD(LocalizationExecutor, GET_METHOD, request, response)
 {
 	json_builder_t builder;
 	json_parser_t parser;
-	const char* localizedString;
+	char* localizedString;
 	char* language;
 
 	wf_create_json_builder(&builder);
