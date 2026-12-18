@@ -53,7 +53,7 @@ static char* getConfigurationData()
 	return data;
 }
 
-static config_t createConfig()
+static config_t create_config()
 {
 	config_t result;
 
@@ -67,10 +67,10 @@ void initialize()
 	wf_initialize_web_framework("");
 }
 
-void configConstructors(bool* configuration, bool* basePath, bool* rawConfiguration)
+void config_constructors(bool* configuration, bool* basePath, bool* rawConfiguration)
 {
-	config_t configFromPath = createConfig();
-	config_t configFromStrings;
+	config_t config_from_path = create_config();
+	config_t config_from_strings;
 	char* data = getConfigurationData();
 	char currentDirectory[4096];
 
@@ -82,100 +82,100 @@ void configConstructors(bool* configuration, bool* basePath, bool* rawConfigurat
 	GetCurrentDirectoryA(sizeof(currentDirectory), currentDirectory);
 #endif
 
-	wf_create_config_from_string(data, currentDirectory, &configFromStrings);
+	wf_create_config_from_string(data, currentDirectory, &config_from_strings);
 
 	free(data);
 
 	{
-		web_framework_string_t fromPathString;
-		web_framework_string_t fromStringsString;
+		web_framework_string_t from_path_string;
+		web_framework_string_t from_strings_string;
 
-		wf_get_configuration(configFromPath, &fromPathString);
-		wf_get_configuration(configFromStrings, &fromStringsString);
+		wf_get_configuration(config_from_path, &from_path_string);
+		wf_get_configuration(config_from_strings, &from_strings_string);
 
-		*configuration = strcmp(wf_get_data_from_string(fromPathString), wf_get_data_from_string(fromStringsString));
+		*configuration = strcmp(wf_get_data_from_string(from_path_string), wf_get_data_from_string(from_strings_string));
 
-		wf_delete_string(fromPathString);
-		wf_delete_string(fromStringsString);
+		wf_delete_string(from_path_string);
+		wf_delete_string(from_strings_string);
 	}
 
 	{
-		web_framework_string_t fromPathString;
-		web_framework_string_t fromStringsString;
+		web_framework_string_t from_path_string;
+		web_framework_string_t from_strings_string;
 
-		wf_get_base_path(configFromPath, &fromPathString);
-		wf_get_base_path(configFromStrings, &fromStringsString);
+		wf_get_base_path(config_from_path, &from_path_string);
+		wf_get_base_path(config_from_strings, &from_strings_string);
 
-		*basePath = strcmp(wf_get_data_from_string(fromPathString), wf_get_data_from_string(fromStringsString));
+		*basePath = strcmp(wf_get_data_from_string(from_path_string), wf_get_data_from_string(from_strings_string));
 
-		wf_delete_string(fromPathString);
-		wf_delete_string(fromStringsString);
+		wf_delete_string(from_path_string);
+		wf_delete_string(from_strings_string);
 	}
 
 	{
-		const char* fromPathString;
-		const char* fromStringsString;
+		char* from_path_string;
+		char* from_strings_string;
 
-		wf_get_raw_configuration(configFromPath, &fromPathString);
-		wf_get_raw_configuration(configFromStrings, &fromStringsString);
+		wf_get_raw_configuration(config_from_path, &from_path_string);
+		wf_get_raw_configuration(config_from_strings, &from_strings_string);
 
-		*rawConfiguration = strcmp(fromPathString, fromStringsString);
+		*rawConfiguration = strcmp(from_path_string, from_strings_string);
 	}
 
-	wf_delete_config(configFromPath);
-	wf_delete_config(configFromStrings);
+	wf_delete_config(config_from_path);
+	wf_delete_config(config_from_strings);
 }
 
-void configOverrideString(bool* assertTrue)
+void config_override_string(bool* assertTrue)
 {
-	config_t config = createConfig();
+	config_t config = create_config();
 	web_framework_string_t data = NULL;
 
 	wf_override_configuration_string(config, "webServerType", "threadPool", true);
 
 	wf_get_configuration(config, &data);
 
-	*assertTrue = strstr(wf_get_data_from_string(data), "\"webServerType\": \"threadPool\"");
+	*assertTrue = strstr(wf_get_data_from_string(data), "\"webServerType\": \"threadPool\"") != NULL;
 
 	wf_delete_string(data);
 	wf_delete_config(config);
 }
 
-void configOverrideInteger(bool* assertTrue)
+void config_override_integer(bool* assertTrue)
 {
-	config_t config = createConfig();
+	config_t config = create_config();
 	web_framework_string_t data = NULL;
 
 	wf_override_configuration_integer(config, "cachingSize", 0, true);
 
 	wf_get_configuration(config, &data);
 
-	*assertTrue = strstr(wf_get_data_from_string(data), "\"cachingSize\": 0");
+	*assertTrue = strstr(wf_get_data_from_string(data), "\"cachingSize\": 0") != NULL;
 
 	wf_delete_string(data);
 	wf_delete_config(config);
 }
 
-void configOverrideBool(bool* assertTrue)
+void config_override_bool(bool* assertTrue)
 {
-	config_t config = createConfig();
+	config_t config = create_config();
 	web_framework_string_t data = NULL;
 
 	wf_override_configuration_boolean(config, "usingLogging", false, true);
 
 	wf_get_configuration(config, &data);
 
-	*assertTrue = strstr(wf_get_data_from_string(data), "\"usingLogging\": false");
+	*assertTrue = strstr(wf_get_data_from_string(data), "\"usingLogging\": false") != NULL;
 
 	wf_delete_string(data);
 	wf_delete_config(config);
 }
 
-void configOverrideStringArray(bool* assertFalse)
+void config_override_string_array(bool* assertFalse)
 {
-	config_t config = createConfig();
+	config_t config = create_config();
 	web_framework_string_t data = NULL;
-	web_framework_string_t rawData = NULL;
+	web_framework_string_t raw_data = NULL;
 	const char** values = malloc(sizeof(const char*));
 
 	values[0] = "anotherSource";
@@ -183,22 +183,22 @@ void configOverrideStringArray(bool* assertFalse)
 	wf_override_configuration_string_array(config, "loadSources", values, true, 1);
 
 	wf_get_configuration(config, &data);
-	wf_get_configuration(config, &rawData);
+	wf_get_configuration(config, &raw_data);
 
-	*assertFalse = strcmp(wf_get_data_from_string(data), wf_get_data_from_string(rawData));
+	*assertFalse = strcmp(wf_get_data_from_string(data), wf_get_data_from_string(raw_data));
 
 	wf_delete_string(data);
-	wf_delete_string(rawData);
+	wf_delete_string(raw_data);
 	wf_delete_config(config);
 
 	free(values);
 }
 
-void configOverrideIntegerArray(bool* assertFalse)
+void config_override_integer_array(bool* assertFalse)
 {
-	config_t config = createConfig();
+	config_t config = create_config();
 	web_framework_string_t data = NULL;
-	web_framework_string_t rawData = NULL;
+	web_framework_string_t raw_data = NULL;
 	int64_t* values = malloc(sizeof(int64_t));
 
 	values[0] = 15;
@@ -206,12 +206,12 @@ void configOverrideIntegerArray(bool* assertFalse)
 	wf_override_configuration_integer_array(config, "port", values, true, 1);
 
 	wf_get_configuration(config, &data);
-	wf_get_configuration(config, &rawData);
+	wf_get_configuration(config, &raw_data);
 
-	*assertFalse = strcmp(wf_get_data_from_string(data), wf_get_data_from_string(rawData));
+	*assertFalse = strcmp(wf_get_data_from_string(data), wf_get_data_from_string(raw_data));
 
 	wf_delete_string(data);
-	wf_delete_string(rawData);
+	wf_delete_string(raw_data);
 	wf_delete_config(config);
 
 	free(values);

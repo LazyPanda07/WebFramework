@@ -11,7 +11,7 @@ TEST(API, ConfigConstructors)
 	bool basePath;
 	bool rawConfiguration;
 
-	configConstructors(&configuration, &basePath, &rawConfiguration);
+	config_constructors(&configuration, &basePath, &rawConfiguration);
 
 	ASSERT_FALSE(configuration);
 	ASSERT_FALSE(basePath);
@@ -22,7 +22,7 @@ TEST(API, ConfigOverrideString)
 {
 	bool assertTrue;
 
-	configOverrideString(&assertTrue);
+	config_override_string(&assertTrue);
 
 	ASSERT_TRUE(assertTrue);
 }
@@ -31,7 +31,7 @@ TEST(API, ConfigOverrideInteger)
 {
 	bool assertTrue;
 
-	configOverrideInteger(&assertTrue);
+	config_override_integer(&assertTrue);
 
 	ASSERT_TRUE(assertTrue);
 }
@@ -40,7 +40,7 @@ TEST(API, ConfigOverrideBool)
 {
 	bool assertTrue;
 
-	configOverrideBool(&assertTrue);
+	config_override_bool(&assertTrue);
 
 	ASSERT_TRUE(assertTrue);
 }
@@ -49,7 +49,7 @@ TEST(API, ConfigOverrideStringArray)
 {
 	bool assertFalse;
 
-	configOverrideStringArray(&assertFalse);
+	config_override_string_array(&assertFalse);
 
 	ASSERT_FALSE(assertFalse);
 }
@@ -58,7 +58,7 @@ TEST(API, ConfigOverrideIntegerArray)
 {
 	bool assertFalse;
 
-	configOverrideIntegerArray(&assertFalse);
+	config_override_integer_array(&assertFalse);
 
 	ASSERT_FALSE(assertFalse);
 }
