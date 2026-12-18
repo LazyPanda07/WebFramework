@@ -121,7 +121,7 @@ web_framework_exception_t wf_get_configuration(config_t implementation, web_fram
  * @param rawConfiguration
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
-web_framework_exception_t wf_get_raw_configuration(config_t implementation, const char** raw_configuration);
+web_framework_exception_t wf_get_raw_configuration(config_t implementation, char** raw_configuration);
 
 /**
  * @brief Get config file directory

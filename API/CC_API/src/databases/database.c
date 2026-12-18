@@ -33,22 +33,22 @@ web_framework_exception_t wf_contains_table(database_t implementation, const cha
 	return exception;
 }
 
-web_framework_exception_t wf_get_database_name(database_t implementation, const char** result)
+web_framework_exception_t wf_get_database_name(database_t implementation, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getDatabaseName)(void* implementation, void** exception);
+	typedef char* (*getDatabaseName)(void* implementation, void** exception);
 
 	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getDatabaseName, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_database_file_name(database_t implementation, const char** result)
+web_framework_exception_t wf_get_database_file_name(database_t implementation, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const char* (*getDatabaseFileName)(void* implementation, void** exception);
+	typedef char* (*getDatabaseFileName)(void* implementation, void** exception);
 
 	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getDatabaseFileName, &exception);
 

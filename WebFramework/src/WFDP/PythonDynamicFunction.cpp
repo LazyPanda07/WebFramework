@@ -2,6 +2,8 @@
 
 #ifdef __WITH_PYTHON_EXECUTORS__
 
+#include "Utility/Utils.h"
+
 namespace py = pybind11;
 
 namespace framework
@@ -17,8 +19,18 @@ namespace framework
 	{
 		py::gil_scoped_acquire gil;
 		py::module_ json = py::module_::import("json");
+		std::string argumentsString = static_cast<std::string>(arguments);
+
+		try
+		{
+			return functor(json.attr("loads")(argumentsString.data()).cast<py::dict>()).cast<std::string>();
+		}
+		catch (const py::error_already_set& e)
+		{
+			utility::logAndThrowException<logging::message::dynamicFunctionException, logging::category::dynamicFunction>(argumentsString, e.what());
+		}
 		
-		return functor(json.attr("loads")(static_cast<std::string>(arguments).data()).cast<py::dict>()).cast<std::string>();
+		return "";
 	}
 }
 

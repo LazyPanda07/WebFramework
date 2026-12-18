@@ -24,7 +24,7 @@ DEFINE_EXECUTOR_METHOD(UploadOctetStreamExecutor, POST_METHOD, request, response
 
 	if (!self->stream)
 	{
-		const char* fileName;
+		char* fileName;
 
 		wf_get_http_header(request, "File-Name", &fileName);
 

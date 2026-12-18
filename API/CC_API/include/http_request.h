@@ -85,7 +85,7 @@ typedef enum request_state
  * @param rawParameters Single string with query parameters
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_raw_parameters(http_request_t implementation, const char** raw_parameters);
+web_framework_exception_t wf_get_raw_parameters(http_request_t implementation, char** raw_parameters);
 
 /**
  * @brief Get HTTP method
@@ -93,7 +93,7 @@ web_framework_exception_t wf_get_raw_parameters(http_request_t implementation, c
  * @param method HTTP method
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_method(http_request_t implementation, const char** method);
+web_framework_exception_t wf_get_method(http_request_t implementation, char** method);
 
 /**
  * @brief Get query parameters
@@ -128,7 +128,7 @@ web_framework_exception_t wf_get_http_headers(http_request_t implementation, htt
  * @param result HTTP header value
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_http_header(http_request_t implementation, const char* header_name, const char** result);
+web_framework_exception_t wf_get_http_header(http_request_t implementation, const char* header_name, char** result);
 
 /**
  * @brief Get body of HTTP request
@@ -137,7 +137,7 @@ web_framework_exception_t wf_get_http_header(http_request_t implementation, cons
  * @param bodySize HTTP body size
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_http_body(http_request_t implementation, const char** body, size_t* body_size);
+web_framework_exception_t wf_get_http_body(http_request_t implementation, char** body, size_t* body_size);
 
 /**
  * @brief Set HTTP session attribute
@@ -324,7 +324,7 @@ web_framework_exception_t wf_process_dynamic_file(http_request_t implementation,
  * @param rawRequest Raw HTTP request
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_raw_request(http_request_t implementation, const char** raw_request);
+web_framework_exception_t wf_get_raw_request(http_request_t implementation, char** raw_request);
 
 /**
  * @brief Get client IP v4
@@ -442,7 +442,7 @@ web_framework_exception_t wf_get_route_double_parameter(http_request_t implement
 /**
  * @brief Get route parameter as /page/{}
  * @param implementation http_request_t instance
- * @param routeParameterName Route parameter name
+ * @param route_parameter_name Route parameter name
  * @param result Route parameter value
  * @return Error if occurred
  */
@@ -451,10 +451,10 @@ web_framework_exception_t wf_get_route_string_parameter(http_request_t implement
 /**
  * @brief Retrieves a JWT string from the specified HTTP request implementation.
  * @param implementation An HTTP request handle or implementation object from which the token will be extracted.
- * @param result Output parameter. A pointer to a const char* that will be set to point to a null-terminated token string on success. The caller must provide a valid const char**. The ownership and lifetime of the returned string are managed by the implementation; do not modify or free it.
+ * @param result Token
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_token(http_request_t implementation, const char** result);
+web_framework_exception_t wf_get_token(http_request_t implementation, char** result);
 
 /**
  * @brief Retrieves the JWT payload from the given HTTP request and writes it to the provided result pointer.

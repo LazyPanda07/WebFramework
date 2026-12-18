@@ -1,9 +1,9 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-project(CXX_API VERSION 3.5.1)
+project(CXX_API VERSION 3.5.2)
 
 add_library(${PROJECT_NAME} INTERFACE)
 

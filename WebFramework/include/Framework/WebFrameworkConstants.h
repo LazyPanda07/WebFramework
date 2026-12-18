@@ -251,6 +251,7 @@ namespace framework::logging
 		inline constexpr char cantFindJwtSecret[] = "Can't find JWT secret: {}, fallback to: {}";
 		inline constexpr char missingWebSocketExecutors[] = "Missing WebSocket executors: {}";
 		inline constexpr char cantVerifyJwt[] = "Can't verify JWT with error: {}";
+		inline constexpr char dynamicFunctionException[] = "Can't parse arguments for dynamic function: {}. Exception message: {}";
 
 		inline constexpr char heuristicSelect[] = "Select {}:{} server for connection with heuristic value: {}";
 		inline constexpr char requestStaticFile[] = "Request static file: {}";

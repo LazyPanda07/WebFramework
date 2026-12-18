@@ -5,7 +5,7 @@ DEFINE_DEFAULT_EXECUTOR(TokenExecutor, STATELESS_EXECUTOR)
 DEFINE_EXECUTOR_METHOD(TokenExecutor, GET_METHOD, request, response)
 {
 	json_object_t payload;
-	const char* user_name;
+	char* user_name;
 
 	wf_get_token_payload(request, &payload);
 

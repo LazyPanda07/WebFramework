@@ -132,7 +132,7 @@ bool wf_try_get_json_parser_object(json_parser_t implementation, const char* key
  * @param exception Error if occurred
  * @return Has Json field
  */
-bool wf_try_get_json_parser_string(json_parser_t implementation, const char* key, const char** value, bool recursive, web_framework_exception_t* exception);
+bool wf_try_get_json_parser_string(json_parser_t implementation, const char* key, char** value, bool recursive, web_framework_exception_t* exception);
 
 /**
  * @brief Try to get integer
