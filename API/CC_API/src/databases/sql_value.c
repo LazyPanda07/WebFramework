@@ -121,11 +121,11 @@ web_framework_exception_t wf_get_sql_value_bool(sql_value_t implementation, bool
 	return exception;
 }
 
-web_framework_exception_t wf_get_sql_value_blob(sql_value_t implementation, const uint8_t** result, size_t* size)
+web_framework_exception_t wf_get_sql_value_blob(sql_value_t implementation, uint8_t** result, size_t* size)
 {
 	web_framework_exception_t exception = NULL;
 
-	typedef const uint8_t* (*getSQLValueBlob)(void* implementation, size_t* size, void** exception);
+	typedef uint8_t* (*getSQLValueBlob)(void* implementation, size_t* size, void** exception);
 
 	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getSQLValueBlob, size, &exception);
 

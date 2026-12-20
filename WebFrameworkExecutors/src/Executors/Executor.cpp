@@ -121,6 +121,11 @@ namespace framework
 	{
 		throw exceptions::NotImplementedException(typeid(*this).name(), __func__);
 	}
+
+	void Executor::doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
+	{
+		throw exceptions::NotImplementedException(typeid(*this).name(), __func__);
+	}
 }
 
 void isImplemented

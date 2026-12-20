@@ -104,6 +104,13 @@ namespace framework
 		 */
 		virtual void doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response);
 
+		/**
+		 * @brief Process QUERY request
+		 * @param request Request controller
+		 * @param response Response controller
+		 */
+		virtual void doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const;
+
 		/// <summary>
 		/// <para>By default all executors must be inherited from StatelessExecutor or BaseStatefullExecutor</para>
 		/// <para>StatelessExecutor override this method by getting ExecutorType::stateless</para>

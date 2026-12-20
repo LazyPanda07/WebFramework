@@ -16,6 +16,7 @@ namespace framework
 		doOptionsFunction(utility::load<DoMethodSignature>(module, "webFrameworkCXXDoOptions", true)),
 		doTraceFunction(utility::load<DoMethodSignature>(module, "webFrameworkCXXDoTrace", true)),
 		doConnectFunction(utility::load<DoMethodSignature>(module, "webFrameworkCXXDoConnect", true)),
+		doQueryFunction(utility::load<DoMethodSignature>(module, "webFrameworkCXXDoQuery", true)),
 		getTypeFunction(utility::load<GetTypeSignature>(module, "webFrameworkCXXGetType", true)),
 		destroyFunction(utility::load<DestroySignature>(module, "webFrameworkCXXDestroyExecutor", true)),
 		deleteFunction(utility::load<DeleteSignature>(module, "webFrameworkCXXDeleteExecutor", true))
@@ -73,6 +74,11 @@ namespace framework
 	void CXXExecutor::doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
 	{
 		doConnectFunction(implementation, &request, &response);
+	}
+
+	void CXXExecutor::doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
+	{
+		doQueryFunction(implementation, &request, &response);
 	}
 
 	utility::ExecutorType CXXExecutor::getType() const

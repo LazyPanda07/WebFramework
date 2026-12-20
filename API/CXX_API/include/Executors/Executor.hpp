@@ -170,6 +170,8 @@ namespace framework
 
 		virtual void doConnect(HttpRequest& request, HttpResponse& response);
 
+		virtual void doQuery(HttpRequest& request, HttpResponse& response) const;
+
 		virtual utility::ExecutorType getType() const = 0;
 
 		virtual void destroy() = 0;
@@ -518,6 +520,11 @@ namespace framework
 		request.throwException<exceptions::NotImplementedDoMethodException>(__func__, typeid(*this).name());
 	}
 
+	inline void Executor::doQuery(HttpRequest& request, HttpResponse& response) const
+	{
+		request.throwException<exceptions::NotImplementedDoMethodException>(__func__, typeid(*this).name());
+	}
+
 	inline void Executor::isImplemented
 	(
 		std::vector<std::string>& result,
@@ -635,6 +642,14 @@ WEB_FRAMEWORK_FUNCTIONS_API inline void webFrameworkCXXDoConnect(void* implement
 	framework::HttpResponse responseWrapper(response);
 
 	static_cast<framework::Executor*>(implementation)->doConnect(requestWrapper, responseWrapper);
+}
+
+WEB_FRAMEWORK_FUNCTIONS_API inline void webFrameworkCXXDoQuery(void* implementation, framework::interfaces::IHttpRequest* request, framework::interfaces::IHttpResponse* response)
+{
+	framework::HttpRequest requestWrapper(request);
+	framework::HttpResponse responseWrapper(response);
+
+	static_cast<framework::Executor*>(implementation)->doQuery(requestWrapper, responseWrapper);
 }
 
 WEB_FRAMEWORK_FUNCTIONS_API inline framework::utility::ExecutorType webFrameworkCXXGetType(void* implementation)

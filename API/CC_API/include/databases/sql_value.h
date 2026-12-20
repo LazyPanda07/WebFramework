@@ -129,7 +129,7 @@ web_framework_exception_t wf_get_sql_value_bool(sql_value_t implementation, bool
  * @param size Size of value
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_sql_value_blob(sql_value_t implementation, const uint8_t** result, size_t* size);
+web_framework_exception_t wf_get_sql_value_blob(sql_value_t implementation, uint8_t** result, size_t* size);
 
 /**
  * @brief Get SQLValueType from sql_value_t

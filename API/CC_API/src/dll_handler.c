@@ -49,7 +49,7 @@ void wf_initialize_web_framework(const char* path_to_dll)
 	memset(realPath, 0, sizeof(realPath));
 
 #ifdef __LINUX__
-	realpath(path_to_dll, fullPath);
+	(void)realpath(path_to_dll, fullPath);
 #else
 	GetFullPathNameA(path_to_dll, sizeof(fullPath), fullPath, NULL);
 #endif

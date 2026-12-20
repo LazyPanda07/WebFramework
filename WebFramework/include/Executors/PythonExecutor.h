@@ -11,7 +11,7 @@ namespace framework
 	class PythonExecutor : public Executor
 	{
 	private:
-		void processMethod(std::string_view methodName, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response);
+		void processMethod(std::string_view methodName, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const;
 
 	private:
 		pybind11::object* implementation;
@@ -46,6 +46,8 @@ namespace framework
 		void doTrace(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
 
 		void doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
+
+		void doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const override;
 
 		utility::ExecutorType getType() const override;
 

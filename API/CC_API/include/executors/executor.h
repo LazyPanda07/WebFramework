@@ -57,17 +57,17 @@ typedef enum load_type
 * Used for loading function that creates executor_t instance
 * @param struct_name Already defined struct name
 */
-#define DEFINE_EXECUTOR(struct_name, executorType) WEB_FRAMEWORK_FUNCTIONS_API void* create##struct_name##CCInstance()	\
+#define DEFINE_EXECUTOR(struct_name, executor_type) WEB_FRAMEWORK_FUNCTIONS_API void* create_##struct_name##_cc_instance()	\
 {	\
 	return malloc(sizeof(struct_name));	\
 }	\
 	\
-WEB_FRAMEWORK_FUNCTIONS_API int webFrameworkCCGetType##struct_name(void* executor)	\
+WEB_FRAMEWORK_FUNCTIONS_API int web_framework_cc_get_type_##struct_name(void* executor)	\
 {	\
-	return executorType;	\
+	return executor_type;	\
 }	\
 	\
-WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDeleteExecutor##struct_name(void* executor)	\
+WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_delete_executor_##struct_name(void* executor)	\
 {	\
 	free((struct_name*)executor);	\
 }
@@ -77,7 +77,7 @@ WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDeleteExecutor##struct_name(void*
 * Used for loading function that creates executor_t subclass
 * @param struct_name Create empty struct for stateless executors
 */
-#define DEFINE_DEFAULT_EXECUTOR(struct_name, executorType) typedef struct { char _; } struct_name; DEFINE_EXECUTOR(struct_name, executorType)
+#define DEFINE_DEFAULT_EXECUTOR(struct_name, executor_type) typedef struct { char _; } struct_name; DEFINE_EXECUTOR(struct_name, executor_type)
 
 /**
  * @brief Available executor_t methods
@@ -93,6 +93,7 @@ typedef enum methods
 	OPTIONS_METHOD,
 	TRACE_METHOD,
 	CONNECT_METHOD,
+	QUERY_METHOD
 } methods_t;
 
 /**
@@ -102,19 +103,19 @@ typedef enum methods
  * @param request_variable_name Input http_request_t variable name
  * @param response_variable_name Input http_response_t variable name
  */
-#define DEFINE_EXECUTOR_METHOD(struct_name, method, request_variable_name, response_variable_name) WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDo##method##struct_name(executor_t executor, http_request_t request_variable_name, http_response_t response_variable_name)
+#define DEFINE_EXECUTOR_METHOD(struct_name, method, request_variable_name, response_variable_name) WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_do_##method##_##struct_name(executor_t executor, http_request_t request_variable_name, http_response_t response_variable_name)
 
 /**
  * Create initialization function
  * @param struct_name executor_t name
  */
-#define DEFINE_EXECUTOR_INIT(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCExecutorInit##struct_name(executor_t executor, executor_settings_t settings)
+#define DEFINE_EXECUTOR_INIT(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_executor_init_##struct_name(executor_t executor, executor_settings_t settings)
 
 /**
  * Create destroy function that would be called if executor_t is destroyed
  * @param struct_name executor_t name
  */
-#define DEFINE_EXECUTOR_DESTROY(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDestroyExecutor##struct_name(executor_t executor)
+#define DEFINE_EXECUTOR_DESTROY(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_destroy_executor_##struct_name(executor_t executor)
 
  /**
   * @brief Register function for processing .wfdp files

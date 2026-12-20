@@ -90,7 +90,7 @@ void wf_delete_json_parser(json_parser_t parser);
  */
 const char* wf_get_data_from_string(web_framework_string_t string);
 
-#define DEFINE_INITIALIZE_WEB_FRAMEWORK() WEB_FRAMEWORK_FUNCTIONS_API void initializeWebFrameworkCC(const char* webFrameworkSharedLibraryPath) \
+#define DEFINE_INITIALIZE_WEB_FRAMEWORK() WEB_FRAMEWORK_FUNCTIONS_API void initialize_web_framework_cc(const char* web_framework_shared_library_path) \
 { \
-	wf_initialize_web_framework(webFrameworkSharedLibraryPath); \
+	wf_initialize_web_framework(web_framework_shared_library_path); \
 }

@@ -11,7 +11,7 @@ namespace framework::runtime
 {
 	void CCRuntime::initializeWebFramework(const utility::LoadSource& source, std::string_view libraryPath)
 	{
-		utility::load<InitializeWebFrameworkInExecutor>(std::get<HMODULE>(source), "initializeWebFrameworkCC")(libraryPath.data());
+		utility::load<InitializeWebFrameworkInExecutor>(std::get<HMODULE>(source), "initialize_web_framework_cc")(libraryPath.data());
 	}
 
 	void CCRuntime::finishInitialization()
@@ -27,7 +27,7 @@ namespace framework::runtime
 		}
 
 		HMODULE module = std::get<HMODULE>(source);
-		std::string creatorFunctionName = std::format("create{}CCInstance", name);
+		std::string creatorFunctionName = std::format("create_{}_cc_instance", name);
 
 		if (CreateExecutorSignature creator = utility::load<CreateExecutorSignature>(module, creatorFunctionName))
 		{
@@ -54,7 +54,7 @@ namespace framework::runtime
 		}
 
 		HMODULE module = std::get<HMODULE>(source);
-		std::string creatorFunctionName = std::format("create{}WebSocketCCInstance", name);
+		std::string creatorFunctionName = std::format("create_{}_web_socket_cc_instance", name);
 
 		if (web_socket::CreateWebSocketExecutorSignature creator = utility::load<web_socket::CreateWebSocketExecutorSignature>(module, creatorFunctionName))
 		{
@@ -111,7 +111,7 @@ namespace framework::runtime
 		}
 
 		HMODULE module = std::get<HMODULE>(source);
-		std::string creatorFunctionName = std::format("create{}TaskCCInstance", name);
+		std::string creatorFunctionName = std::format("create_{}_task_cc_instance", name);
 
 		if (CreateExecutorSignature creator = utility::load<CreateExecutorSignature>(module, creatorFunctionName))
 		{
@@ -152,7 +152,7 @@ namespace framework::runtime
 			return std::optional<std::string>(::exceptions::missingOtherDLLs);
 		}
 
-		if (!utility::load<InitializeWebFrameworkInExecutor>(temp, "initializeWebFrameworkCC"))
+		if (!utility::load<InitializeWebFrameworkInExecutor>(temp, "initialize_web_framework_cc"))
 		{
 			return std::optional<std::string>(::exceptions::notCCLibrary);
 		}

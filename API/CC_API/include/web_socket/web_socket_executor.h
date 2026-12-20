@@ -20,12 +20,12 @@ typedef enum web_socket_frame_type
  * Used for loading function that creates executor_t instance
  * @param struct_name Already defined struct name
 */
-#define DEFINE_WEB_SOCKET_EXECUTOR(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void* create##struct_name##WebSocketCCInstance()	\
+#define DEFINE_WEB_SOCKET_EXECUTOR(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void* create_##struct_name##_web_socket_cc_instance()	\
 {	\
 	return malloc(sizeof(struct_name));	\
 }	\
 	\
-WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDeleteWebSocketExecutor##struct_name(void* executor)	\
+WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_delete_web_socket_executor_##struct_name(void* executor)	\
 {	\
 	free((struct_name*)executor);	\
 }
@@ -41,7 +41,7 @@ WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDeleteWebSocketExecutor##struct_n
  * Create on receive function
  * @param struct_name web_socket_executor_t name
  */
-#define DEFINE_WEB_SOCKET_EXECUTOR_ON_RECEIVE(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCWebSocketExecutorOnReceive##struct_name(web_socket_executor_t executor, web_socket_frame_t frameImplementation, void(*send_data)(const uint8_t* data, uint64_t size, int32_t type, void* additionalData), void* additionalData)
+#define DEFINE_WEB_SOCKET_EXECUTOR_ON_RECEIVE(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_web_socket_executor_on_receive_##struct_name(web_socket_executor_t executor, web_socket_frame_t frameImplementation, void(*send_data)(const uint8_t* data, uint64_t size, int32_t type, void* additionalData), void* additionalData)
 
 #define WF_GET_WEB_SOCKET_EXECUTOR(struct_name) ((*struct_name)executor)
 

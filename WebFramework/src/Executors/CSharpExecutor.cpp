@@ -14,7 +14,7 @@ struct Deleter
 
 namespace framework
 {
-	void CSharpExecutor::processMethod(runtime::Runtime& runtime, runtime::DotNetRuntime::DoMethodSignature method, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
+	void CSharpExecutor::processMethod(runtime::Runtime& runtime, runtime::DotNetRuntime::DoMethodSignature method, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
 	{
 		std::unique_ptr<void, Deleter> dotNetRequest(runtime.createHTTPRequest(&request));
 		std::unique_ptr<void, Deleter> dotNetResponse(runtime.createHTTPResponse(&response));
@@ -103,6 +103,13 @@ namespace framework
 	}
 
 	void CSharpExecutor::doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
+	{
+		runtime::DotNetRuntime& runtime = runtime::RuntimesManager::get().getRuntime<runtime::DotNetRuntime>();
+
+		this->processMethod(runtime, runtime.getDoConnect(), request, response);
+	}
+
+	void CSharpExecutor::doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
 	{
 		runtime::DotNetRuntime& runtime = runtime::RuntimesManager::get().getRuntime<runtime::DotNetRuntime>();
 

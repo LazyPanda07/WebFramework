@@ -4,8 +4,8 @@ namespace framework::web_socket
 {
 	CCWebSocketExecutor::CCWebSocketExecutor(HMODULE module, void* implementation, std::string_view executorName) :
 		implementation(implementation),
-		onReceiveFunction(utility::load<OnReceiveSignature>(module, std::format("webFrameworkCCWebSocketExecutorOnReceive{}", executorName), true)),
-		deleteFunction(utility::load<DeleteSignature>(module, std::format("webFrameworkCCDeleteWebSocketExecutor{}", executorName), true))
+		onReceiveFunction(utility::load<OnReceiveSignature>(module, std::format("web_framework_cc_web_socket_executor_on_receive_{}", executorName), true)),
+		deleteFunction(utility::load<DeleteSignature>(module, std::format("web_framework_cc_delete_web_socket_executor_{}", executorName), true))
 	{
 
 	}

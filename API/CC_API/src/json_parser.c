@@ -188,7 +188,7 @@ bool wf_try_get_json_parser_string(json_parser_t implementation, const char* key
 
 	if (CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(tryGetJsonParserString, key, &string, recursive, exception))
 	{
-		*value = wf_get_data_from_string(string);
+		*value = (char*)wf_get_data_from_string(string);
 
 		wf_delete_string(string);
 

@@ -152,6 +152,7 @@ namespace framework::runtime
 		this->loadMethod(typeName, "CallDoOptions", doOptions);
 		this->loadMethod(typeName, "CallDoTrace", doTrace);
 		this->loadMethod(typeName, "CallDoConnect", doConnect);
+		this->loadMethod(typeName, "CallDoQuery", doQuery);
 
 		this->loadMethod(typeName, "CallInvoke", callDynamicFunction);
 		this->loadMethod(typeName, "CallHeuristicOnStart", onStartHeuristic);
@@ -225,6 +226,11 @@ namespace framework::runtime
 	DotNetRuntime::DoMethodSignature DotNetRuntime::getDoConnect() const
 	{
 		return doConnect;
+	}
+
+	DotNetRuntime::DoMethodSignature DotNetRuntime::getDoQuery() const
+	{
+		return doQuery;
 	}
 
 	DotNetRuntime::GetExecutorTypeSignature DotNetRuntime::getGetExecutorType() const

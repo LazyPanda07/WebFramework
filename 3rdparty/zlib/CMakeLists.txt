@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.0.0)
 
-set(ZLIB_VERSION 1.3.2)
+set(ZLIB_VERSION 1.4)
 set(ZLIB_BUILD_SHARED OFF)
 
 project(zlib)

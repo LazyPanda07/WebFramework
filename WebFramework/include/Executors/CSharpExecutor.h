@@ -11,7 +11,7 @@ namespace framework
 	class CSharpExecutor : public Executor
 	{
 	private:
-		void processMethod(runtime::Runtime& runtime, runtime::DotNetRuntime::DoMethodSignature method, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response);
+		void processMethod(runtime::Runtime& runtime, runtime::DotNetRuntime::DoMethodSignature method, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const;
 
 	private:
 		void* implementation;
@@ -38,6 +38,8 @@ namespace framework
 		void doTrace(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
 
 		void doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
+
+		void doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const override;
 
 		utility::ExecutorType getType() const override;
 

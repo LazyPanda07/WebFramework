@@ -30,13 +30,14 @@ namespace framework
 		DoMethodSignature doOptionsFunction;
 		DoMethodSignature doTraceFunction;
 		DoMethodSignature doConnectFunction;
+		DoMethodSignature doQueryFunction;
 		GetTypeSignature getTypeFunction;
 		DestroySignature destroyFunction;
 		DeleteSignature deleteFunction;
 
 	private:
 		template<typename T, typename... Args>
-		void callBindedMethodFunction(const T& function, std::string_view functionName, Args&&... args) requires std::invocable<T, Args...>;
+		void callBindedMethodFunction(const T& function, std::string_view functionName, Args&&... args) const requires std::invocable<T, Args...>;
 
 	public:
 		CCExecutor(HMODULE module, void* implementation, std::string_view executorName);
@@ -60,6 +61,8 @@ namespace framework
 		void doTrace(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
 
 		void doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
+
+		void doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const override;
 
 		utility::ExecutorType getType() const override;
 

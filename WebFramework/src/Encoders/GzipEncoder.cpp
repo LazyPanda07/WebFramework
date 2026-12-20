@@ -28,10 +28,10 @@ namespace framework::encoders
 		constexpr size_t bufferSize = 4 * kib; // 4 KiB
 
 		int errorCode = 0;
-		std::vector<uint8_t> buffer(bufferSize);
+		std::vector<Bytef> buffer(bufferSize);
 		std::string result;
 
-		stream.next_in = reinterpret_cast<uint8_t*>(const_cast<char*>(data.data()));
+		stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data.data()));
 		stream.avail_in = static_cast<uInt>(data.size());
 
 		do

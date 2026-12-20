@@ -15,7 +15,7 @@ web_framework_exception_t wf_get_sql_result_size(sql_result_t implementation, si
 /**
  * @brief Iterate through all rows in sql_result_t
  * @param implementation sql_result_t instance
- * @param initBuffer Callback that uses for initializing buffer for storing sql_result_t results
+ * @param init_buffer Callback that uses for initializing buffer for storing sql_result_t results
  * @param callback Callback that called for each row
  * @param buffer Your custom data
  * @return Error if occurred

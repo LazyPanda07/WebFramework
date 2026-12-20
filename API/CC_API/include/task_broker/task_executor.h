@@ -15,17 +15,17 @@ typedef void* task_executor_context_t;
 * Macro for each TaskExecutor subclass
 * Used for loading function that creates TaskExecutor subclass
 */
-#define DEFINE_TASK_EXECUTOR(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void* create##struct_name##TaskCCInstance()	\
+#define DEFINE_TASK_EXECUTOR(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void* create_##struct_name##_task_cc_instance()	\
 {	\
 	return malloc(sizeof(struct_name));	\
 }	\
 	\
-WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCDeleteTask##struct_name(void* implementation)	\
+WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_delete_task_##struct_name(void* implementation)	\
 {	\
 	free((struct_name*)implementation);	\
 }	\
 	\
-WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCTaskExecute##struct_name(void* implementation, void* jsonData, void* context)
+WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_task_execute_##struct_name(void* implementation, void* jsonData, void* context)
 
 #define DEFINE_DEFAULT_TASK_EXECUTOR(struct_name) typedef struct { char _; } struct_name; DEFINE_TASK_EXECUTOR(struct_name)
 
@@ -36,7 +36,7 @@ WEB_FRAMEWORK_FUNCTIONS_API void webFrameworkCCTaskExecute##struct_name(void* im
 /**
  * @brief Get file content
  * @param implementation task_executor_context_t instance
- * @param filePath Path to asset file from assets folder
+ * @param file_path Path to asset file from assets folder
  * @param result File content. Delete with free function
  * @param size File content size
  * @return Error if occurred
@@ -46,11 +46,11 @@ web_framework_exception_t wf_get_file_task_executor_context(task_executor_contex
 /**
  * @brief Process static files like .md
  * @param implementation task_executor_context_t instance
- * @param fileData Static file content
+ * @param file_data Static file content
  * @param size fileData size
- * @param fileExtension Supported processing extension
+ * @param file_extension Supported processing extension
  * @param result Processed data
- * @param resultSize Processed data size
+ * @param result_size Processed data size
  * @return Error if occurred
  */
 web_framework_exception_t wf_process_static_file_task_executor_context(task_executor_context_t implementation, const char* file_data, size_t size, const char* file_extension, char** result, size_t* result_size);
@@ -58,10 +58,10 @@ web_framework_exception_t wf_process_static_file_task_executor_context(task_exec
 /**
  * @brief Process .wfdp files
  * @param implementation task_executor_context_t instance
- * @param fileData WFDP file content
+ * @param file_data WFDP file content
  * @param arguments Arguments for processing .wfdp file
  * @param result Processed data
- * @param resultSize Processed data size
+ * @param result_size Processed data size
  * @return Error if occurred
  */
 web_framework_exception_t wf_process_dynamic_file_task_executor_context(task_executor_context_t implementation, const char* file_data, size_t size, const json_object_t* arguments, char** result, size_t* result_size);
@@ -69,42 +69,42 @@ web_framework_exception_t wf_process_dynamic_file_task_executor_context(task_exe
 /**
  * @brief Tries to get database or create if can't get
  * @param implementation task_executor_context_t instance
- * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_or_create_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, database_t* result);
+web_framework_exception_t wf_get_or_create_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, database_t* result);
 
 /**
  * @brief Get database
  * @param implementation task_executor_context_t instance
- * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, database_t* result);
+web_framework_exception_t wf_get_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, database_t* result);
 
 /**
  * @brief Tries to get table from database or create if can't get
  * @param implementation task_executor_context_t instance
- * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
- * @param tableName Name of table
- * @param createTableQuery Create table query if can't get table
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
+ * @param table_name Name of table
+ * @param create_table_query Create table query if can't get table
  * @param result table_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_or_create_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, const char* table_name, const char* create_table_query, table_t* result);
+web_framework_exception_t wf_get_or_create_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result);
 
 /**
  * @brief Get table from database
  * @param implementation task_executor_context_t instance
- * @param databaseName database_t name
- * @param databaseName Macro from databases/implementations
- * @param tableName Name of table
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
+ * @param table_name Name of table
  * @param result table_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, const char* table_name, table_t* result);
+web_framework_exception_t wf_get_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, const char* table_name, table_t* result);

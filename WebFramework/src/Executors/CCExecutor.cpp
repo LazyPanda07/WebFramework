@@ -5,7 +5,7 @@
 namespace framework
 {
 	template<typename T, typename... Args>
-	void CCExecutor::callBindedMethodFunction(const T& function, std::string_view functionName, Args&&... args) requires std::invocable<T, Args...>
+	void CCExecutor::callBindedMethodFunction(const T& function, std::string_view functionName, Args&&... args) const requires std::invocable<T, Args...>
 	{
 		if (function)
 		{
@@ -20,19 +20,20 @@ namespace framework
 	CCExecutor::CCExecutor(HMODULE module, void* implementation, std::string_view executorName) :
 		implementation(implementation),
 		executorName(executorName),
-		initFunction(utility::load<InitExecutorSignature>(module, std::format("webFrameworkCCExecutorInit{}", executorName))),
-		doPostFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoPOST_METHOD{}", executorName))),
-		doGetFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoGET_METHOD{}", executorName))),
-		doHeadFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoHEAD_METHOD{}", executorName))),
-		doPutFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoPUT_METHOD{}", executorName))),
-		doDeleteFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoDELETE_METHOD{}", executorName))),
-		doPatchFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoPATCH_METHOD{}", executorName))),
-		doOptionsFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoOPTIONS_METHOD{}", executorName))),
-		doTraceFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoTRACE_METHOD{}", executorName))),
-		doConnectFunction(utility::load<DoMethodSignature>(module, std::format("webFrameworkCCDoCONNECT_METHOD{}", executorName))),
-		getTypeFunction(utility::load<GetTypeSignature>(module, std::format("webFrameworkCCGetType{}", executorName))),
-		destroyFunction(utility::load<DestroySignature>(module, std::format("webFrameworkCCDestroyExecutor{}", executorName))),
-		deleteFunction(utility::load<DeleteSignature>(module, std::format("webFrameworkCCDeleteExecutor{}", executorName)))
+		initFunction(utility::load<InitExecutorSignature>(module, std::format("web_framework_cc_executor_init_{}", executorName))),
+		doPostFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_POST_METHOD_{}", executorName))),
+		doGetFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_GET_METHOD_{}", executorName))),
+		doHeadFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_HEAD_METHOD_{}", executorName))),
+		doPutFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_PUT_METHOD_{}", executorName))),
+		doDeleteFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_DELETE_METHOD_{}", executorName))),
+		doPatchFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_PATCH_METHOD_{}", executorName))),
+		doOptionsFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_OPTIONS_METHOD_{}", executorName))),
+		doTraceFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_TRACE_METHOD_{}", executorName))),
+		doConnectFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_CONNECT_METHOD_{}", executorName))),
+		doQueryFunction(utility::load<DoMethodSignature>(module, std::format("web_framework_cc_do_QUERY_METHOD_{}", executorName))),
+		getTypeFunction(utility::load<GetTypeSignature>(module, std::format("web_framework_cc_get_type_{}", executorName))),
+		destroyFunction(utility::load<DestroySignature>(module, std::format("web_framework_cc_destroy_executor_{}", executorName))),
+		deleteFunction(utility::load<DeleteSignature>(module, std::format("web_framework_cc_delete_executor_{}", executorName)))
 	{
 		if (!initFunction)
 		{
@@ -109,6 +110,11 @@ namespace framework
 	void CCExecutor::doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
 	{
 		this->callBindedMethodFunction(doConnectFunction, __func__, implementation, &request, &response);
+	}
+
+	void CCExecutor::doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
+	{
+		this->callBindedMethodFunction(doQueryFunction, __func__, implementation, &request, &response);
 	}
 
 	utility::ExecutorType CCExecutor::getType() const

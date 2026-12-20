@@ -9,7 +9,7 @@ namespace py = pybind11;
 
 namespace framework
 {
-	void PythonExecutor::processMethod(std::string_view methodName, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
+	void PythonExecutor::processMethod(std::string_view methodName, interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
 	{
 		py::gil_scoped_acquire gil;
 		const runtime::PythonRuntime& runtime = runtime::RuntimesManager::get().getRuntime<runtime::PythonRuntime>();
@@ -93,6 +93,11 @@ namespace framework
 	void PythonExecutor::doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
 	{
 		this->processMethod("do_connect", request, response);
+	}
+
+	void PythonExecutor::doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const
+	{
+		this->processMethod("do_query", request, response);
 	}
 
 	utility::ExecutorType PythonExecutor::getType() const

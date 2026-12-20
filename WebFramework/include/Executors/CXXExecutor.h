@@ -30,6 +30,7 @@ namespace framework
 		DoMethodSignature doOptionsFunction;
 		DoMethodSignature doTraceFunction;
 		DoMethodSignature doConnectFunction;
+		DoMethodSignature doQueryFunction;
 		GetTypeSignature getTypeFunction;
 		DestroySignature destroyFunction;
 		DeleteSignature deleteFunction;
@@ -56,6 +57,8 @@ namespace framework
 		void doTrace(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
 
 		void doConnect(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) override;
+
+		void doQuery(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) const override;
 
 		utility::ExecutorType getType() const override;
 

@@ -17,7 +17,6 @@ DEFINE_EXECUTOR_INIT(UploadOctetStreamExecutor)
 DEFINE_EXECUTOR_METHOD(UploadOctetStreamExecutor, POST_METHOD, request, response)
 {
 	UploadOctetStreamExecutor* self = (UploadOctetStreamExecutor*)executor;
-	char* endPtr = NULL;
 	large_data_t* data = NULL;
 
 	wf_get_large_data(request, &data);

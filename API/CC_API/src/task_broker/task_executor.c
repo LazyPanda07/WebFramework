@@ -66,46 +66,46 @@ web_framework_exception_t wf_process_dynamic_file_task_executor_context(task_exe
 	return exception;
 }
 
-web_framework_exception_t wf_get_or_create_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, database_t* result)
+web_framework_exception_t wf_get_or_create_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, database_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getOrCreateDatabaseTaskExecutorContext)(void* implementation, const char* databaseName, const char* implementationName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateDatabaseTaskExecutorContext, database_name, implementationName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateDatabaseTaskExecutorContext, database_name, implementation_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, database_t* result)
+web_framework_exception_t wf_get_database_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, database_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getDatabaseTaskExecutorContext)(void* implementation, const char* databaseName, const char* implementationName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getDatabaseTaskExecutorContext, database_name, implementationName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getDatabaseTaskExecutorContext, database_name, implementation_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_or_create_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, const char* table_name, const char* create_table_query, table_t* result)
+web_framework_exception_t wf_get_or_create_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getOrCreateTableTaskExecutorContext)(void* implementation, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableTaskExecutorContext, database_name, implementationName, table_name, create_table_query, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableTaskExecutorContext, database_name, implementation_name, table_name, create_table_query, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementationName, const char* table_name, table_t* result)
+web_framework_exception_t wf_get_table_task_executor_context(task_executor_context_t implementation, const char* database_name, const char* implementation_name, const char* table_name, table_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getTableTaskExecutorContext)(void* implementation, const char* databaseName, const char* implementationName, const char* tableName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getTableTaskExecutorContext, database_name, implementationName, table_name, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getTableTaskExecutorContext, database_name, implementation_name, table_name, &exception);
 
 	return exception;
 }

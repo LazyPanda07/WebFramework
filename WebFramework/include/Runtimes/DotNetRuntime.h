@@ -91,6 +91,7 @@ namespace framework::runtime
 		DoMethodSignature doOptions;
 		DoMethodSignature doTrace;
 		DoMethodSignature doConnect;
+		DoMethodSignature doQuery;
 		GetExecutorTypeSignature getExecutorTypeFunction;
 		DestroySignature destroy;
 		CreateDynamicFunctionSignature createDynamicFunction;
@@ -131,6 +132,8 @@ namespace framework::runtime
 		DoMethodSignature getDoTrace() const;
 
 		DoMethodSignature getDoConnect() const;
+
+		DoMethodSignature getDoQuery() const;
 
 		GetExecutorTypeSignature getGetExecutorType() const;
 
