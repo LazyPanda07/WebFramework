@@ -7,33 +7,25 @@
 static void isImplemented
 (
 	std::vector<std::string>& result,
-	framework::interfaces::IHttpRequest& request, 
+	framework::interfaces::IHttpRequest& request,
 	framework::interfaces::IHttpResponse& response,
-	const std::string& methodName, 
-	void(framework::Executor::*method)(framework::interfaces::IHttpRequest&, framework::interfaces::IHttpResponse&), 
+	const std::string& methodName,
+	void(framework::Executor::* method)(framework::interfaces::IHttpRequest&, framework::interfaces::IHttpResponse&),
+	framework::Executor& executor
+);
+
+static void isImplemented
+(
+	std::vector<std::string>& result,
+	framework::interfaces::IHttpRequest& request,
+	framework::interfaces::IHttpResponse& response,
+	const std::string& methodName,
+	void(framework::Executor::* method)(framework::interfaces::IHttpRequest&, framework::interfaces::IHttpResponse&) const,
 	framework::Executor& executor
 );
 
 namespace framework
 {
-	void (Executor::* Executor::getMethod(std::string_view methodName))(interfaces::IHttpRequest&, interfaces::IHttpResponse&)
-	{
-		static const ::utility::strings::string_based_unordered_map<void(Executor::*)(interfaces::IHttpRequest&, interfaces::IHttpResponse&)> methods =
-		{
-			{ "GET", &Executor::doGet },
-			{ "POST", &Executor::doPost },
-			{ "HEAD", &Executor::doHead },
-			{ "PUT", &Executor::doPut },
-			{ "DELETE", &Executor::doDelete },
-			{ "PATCH", &Executor::doPatch },
-			{ "OPTIONS",&Executor::doOptions },
-			{ "TRACE", &Executor::doTrace },
-			{ "CONNECT", &Executor::doConnect }
-		};
-
-		return methods.find(methodName)->second;
-	}
-
 	Executor::Executor() :
 		supportWebSocket(false)
 	{
@@ -92,12 +84,13 @@ namespace framework
 		isImplemented(methods, request, response, "PATCH", &Executor::doPatch, *this);
 		isImplemented(methods, request, response, "TRACE", &Executor::doTrace, *this);
 		isImplemented(methods, request, response, "CONNECT", &Executor::doConnect, *this);
+		isImplemented(methods, request, response, "QUERY", &Executor::doQuery, *this);
 
-		for (size_t i = 0; i < methods.size(); i++) 
+		for (size_t i = 0; i < methods.size(); i++)
 		{
 			allowHeader += methods[i];
 
-			if (i + 1 != methods.size()) 
+			if (i + 1 != methods.size())
 			{
 				allowHeader += ", ";
 			}
@@ -126,6 +119,31 @@ namespace framework
 	{
 		throw exceptions::NotImplementedException(typeid(*this).name(), __func__);
 	}
+
+	void (Executor::* Executor::getMethod(std::string_view methodName, std::optional<decltype(&Executor::doQuery)>& queryMethod))(interfaces::IHttpRequest&, interfaces::IHttpResponse&)
+	{
+		static const ::utility::strings::string_based_unordered_map<void(Executor::*)(interfaces::IHttpRequest&, interfaces::IHttpResponse&)> methods =
+		{
+			{ "GET", &Executor::doGet },
+			{ "POST", &Executor::doPost },
+			{ "HEAD", &Executor::doHead },
+			{ "PUT", &Executor::doPut },
+			{ "DELETE", &Executor::doDelete },
+			{ "PATCH", &Executor::doPatch },
+			{ "OPTIONS",&Executor::doOptions },
+			{ "TRACE", &Executor::doTrace },
+			{ "CONNECT", &Executor::doConnect }
+		};
+
+		if (methodName == "QUERY")
+		{
+			queryMethod = &Executor::doQuery;
+
+			return nullptr;
+		}
+
+		return methods.find(methodName)->second;
+	}
 }
 
 void isImplemented
@@ -133,8 +151,8 @@ void isImplemented
 	std::vector<std::string>& result,
 	framework::interfaces::IHttpRequest& request,
 	framework::interfaces::IHttpResponse& response,
-	const std::string& methodName, 
-	void(framework::Executor::*method)(framework::interfaces::IHttpRequest&, framework::interfaces::IHttpResponse&), 
+	const std::string& methodName,
+	void(framework::Executor::* method)(framework::interfaces::IHttpRequest&, framework::interfaces::IHttpResponse&),
 	framework::Executor& executor
 )
 {
@@ -142,7 +160,35 @@ void isImplemented
 
 	try
 	{
-		(executor.*method)(request, response);
+		std::invoke(method, executor, request, response);
+
+		result.push_back(methodName);
+	}
+	catch (const framework::exceptions::NotImplementedException&)
+	{
+
+	}
+	catch (...)
+	{
+		result.push_back(methodName);
+	}
+}
+
+void isImplemented
+(
+	std::vector<std::string>& result,
+	framework::interfaces::IHttpRequest& request,
+	framework::interfaces::IHttpResponse& response,
+	const std::string& methodName,
+	void(framework::Executor::* method)(framework::interfaces::IHttpRequest&, framework::interfaces::IHttpResponse&) const,
+	framework::Executor& executor
+)
+{
+	response.setDefault();
+
+	try
+	{
+		std::invoke(method, executor, request, response);
 
 		result.push_back(methodName);
 	}

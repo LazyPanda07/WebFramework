@@ -122,4 +122,16 @@ namespace framework
 			response
 		);
 	}
+
+	void PyStatelessExecutor::doQuery(HttpRequest& request, HttpResponse& response) const
+	{
+		PYBIND11_OVERRIDE
+		(
+			void,
+			StatelessExecutor,
+			doQuery,
+			request,
+			response
+		);
+	}
 }

@@ -455,6 +455,9 @@ public static partial class Utils
 	[UnmanagedCallersOnly(EntryPoint = "CallDoConnect")]
 	public static int CallDoConnect(IntPtr executor, IntPtr httpRequest, IntPtr httpResponse) => CallDoMethod(executor, httpRequest, httpResponse, (instance, request, response) => instance.DoConnect(request, response)) ? 1 : 0;
 
+	[UnmanagedCallersOnly(EntryPoint = "CallDoQuery")]
+	public static int CallDoQuery(IntPtr executor, IntPtr httpRequest, IntPtr httpResponse) => CallDoMethod(executor, httpRequest, httpResponse, (instance, request, response) => instance.DoQuery(request, response)) ? 1 : 0;
+
 	[UnmanagedCallersOnly(EntryPoint = "GetExecutorType")]
 	public static ExecutorType GetExecutorType(IntPtr executor)
 	{

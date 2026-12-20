@@ -56,6 +56,11 @@ DEFINE_EXECUTOR_METHOD(HelloExecutor, CONNECT_METHOD, request, response)
 	service(executor, response);
 }
 
+DEFINE_EXECUTOR_METHOD(HelloExecutor, QUERY_METHOD, request, response)
+{
+	service(executor, response);
+}
+
 void service(executor_t executor, http_response_t response)
 {
 	HelloExecutor* self = (HelloExecutor*)executor;

@@ -26,6 +26,7 @@ namespace framework::utility
 		HttpResponseImplementation response;
 		Executor* executor;
 		void(Executor::* method)(interfaces::IHttpRequest&, interfaces::IHttpResponse&);
+		std::optional<decltype(&Executor::doQuery)> queryMethod;
 		uint16_t port;
 
 	private:

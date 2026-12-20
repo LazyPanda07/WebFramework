@@ -20,6 +20,11 @@ public abstract class Executor
 		throw new NotImplementedDoMethodException(nameof(DoGet), GetType());
 	}
 
+	public virtual void DoQuery(HttpRequest request, HttpResponse response)
+	{
+		throw new NotImplementedDoMethodException(nameof(DoQuery), GetType());
+	}
+
 	public virtual void DoHead(HttpRequest request, HttpResponse response)
 	{
 		throw new NotImplementedDoMethodException(nameof(DoHead), GetType());
@@ -55,6 +60,7 @@ public abstract class Executor
 		IsImplemented(methods, type, "PATCH", nameof(DoPatch));
 		IsImplemented(methods, type, "TRACE", nameof(DoTrace));
 		IsImplemented(methods, type, "CONNECT", nameof(DoConnect));
+		IsImplemented(methods, type, "QUERY", nameof(DoQuery));
 
 		for (int i = 0; i < methods.Count; i++)
 		{

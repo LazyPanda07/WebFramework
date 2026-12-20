@@ -23,4 +23,6 @@ public:
 	void doPatch(framework::HttpRequest& request, framework::HttpResponse& response) override;
 
 	void doConnect(framework::HttpRequest& request, framework::HttpResponse& response) override;
+
+	void doQuery(framework::HttpRequest& request, framework::HttpResponse& response) const override;
 };

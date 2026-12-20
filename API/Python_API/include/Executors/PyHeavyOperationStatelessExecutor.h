@@ -29,6 +29,8 @@ namespace framework
 
 		void doConnect(HttpRequest& request, HttpResponse& response) override;
 
+		void doQuery(HttpRequest& request, HttpResponse& response) const override;
+
 		virtual ~PyHeavyOperationStatelessExecutor() = default;
 	};
 }

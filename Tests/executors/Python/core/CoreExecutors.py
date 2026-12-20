@@ -16,28 +16,31 @@ class HelloExecutor(StatelessExecutor):
         self._value: int = settings.get_init_parameters()["number"]
 
     def do_get(self, request, response):
+        self.do_query(request, response)
+
+    def do_post(self, request, response) -> None:
+        self.do_query(request, response)
+
+    def do_head(self, request, response) -> None:
+        self.do_query(request, response)
+
+    def do_put(self, request, response) -> None:
+        self.do_query(request, response)
+
+    def do_delete(self, request, response) -> None:
+        self.do_query(request, response)
+
+    def do_patch(self, request, response) -> None:
+        self.do_query(request, response)
+
+    def do_connect(self, request, response) -> None:
+        self.do_query(request, response)
+
+    def do_query(self, request: HttpRequest, response: HttpResponse) -> None:
         response.set_body({
             "message": "Hello, World!",
             "number": self._value
         })
-
-    def do_post(self, request, response):
-        self.do_get(request, response)
-
-    def do_head(self, request, response):
-        self.do_get(request, response)
-
-    def do_put(self, request, response):
-        self.do_get(request, response)
-
-    def do_delete(self, request, response):
-        self.do_get(request, response)
-
-    def do_patch(self, request, response):
-        self.do_get(request, response)
-
-    def do_connect(self, request, response):
-        self.do_get(request, response)
 
 
 class LocalizationExecutor(StatelessExecutor):

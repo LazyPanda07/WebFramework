@@ -123,6 +123,18 @@ namespace framework
 		);
 	}
 
+	void PyStatefulExecutor::doQuery(HttpRequest& request, HttpResponse& response) const
+	{
+		PYBIND11_OVERRIDE
+		(
+			void,
+			StatefulExecutor,
+			doQuery,
+			request,
+			response
+		);
+	}
+
 	void PyStatefulExecutor::destroy()
 	{
 		PYBIND11_OVERRIDE

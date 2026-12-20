@@ -11,6 +11,41 @@ public class HelloExecutor : StatelessExecutor
 
 	public override void DoGet(HttpRequest request, HttpResponse response)
 	{
+		DoQuery(request, response);
+	}
+
+	public override void DoPost(HttpRequest request, HttpResponse response)
+	{
+		DoQuery(request, response);
+	}
+
+	public override void DoHead(HttpRequest request, HttpResponse response)
+	{
+		DoQuery(request, response);
+	}
+
+	public override void DoPut(HttpRequest request, HttpResponse response)
+	{
+		DoQuery(request, response);
+	}
+
+	public override void DoDelete(HttpRequest request, HttpResponse response)
+	{
+		DoQuery(request, response);
+	}
+
+	public override void DoPatch(HttpRequest request, HttpResponse response)
+	{
+		DoQuery(request, response);
+	}
+
+	public override void DoConnect(HttpRequest request, HttpResponse response)
+	{
+		DoQuery(request, response);
+	}
+
+    public override void DoQuery(HttpRequest request, HttpResponse response)
+    {
 		response.SetBody
 		(
 			new
@@ -19,35 +54,5 @@ public class HelloExecutor : StatelessExecutor
 				number = value
 			}
 		);
-	}
-
-	public override void DoPost(HttpRequest request, HttpResponse response)
-	{
-		DoGet(request, response);
-	}
-
-	public override void DoHead(HttpRequest request, HttpResponse response)
-	{
-		DoGet(request, response);
-	}
-
-	public override void DoPut(HttpRequest request, HttpResponse response)
-	{
-		DoGet(request, response);
-	}
-
-	public override void DoDelete(HttpRequest request, HttpResponse response)
-	{
-		DoGet(request, response);
-	}
-
-	public override void DoPatch(HttpRequest request, HttpResponse response)
-	{
-		DoGet(request, response);
-	}
-
-	public override void DoConnect(HttpRequest request, HttpResponse response)
-	{
-		DoGet(request, response);
 	}
 }

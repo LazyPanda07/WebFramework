@@ -21,9 +21,6 @@ namespace framework
 	class WEB_FRAMEWORK_EXECUTORS_API Executor
 	{
 	public:
-		static void (Executor::* getMethod(std::string_view methodName))(interfaces::IHttpRequest&, interfaces::IHttpResponse&);
-
-	public:
 		bool supportWebSocket;
 
 	public:
@@ -127,6 +124,9 @@ namespace framework
 		virtual void destroy() = 0;
 
 		virtual ~Executor() = default;
+
+		public:
+			static void (Executor::* getMethod(std::string_view methodName, std::optional<decltype(&Executor::doQuery)>& queryMethod))(interfaces::IHttpRequest&, interfaces::IHttpResponse&);
 	};
 
 	using CreateExecutorSignature = void* (*)();

@@ -10,7 +10,14 @@ namespace framework::utility
 
 		try
 		{
-			std::invoke(method, executor, *request, response);
+			if (queryMethod)
+			{
+				std::invoke(*queryMethod, executor, *request, response);
+			}
+			else
+			{
+				std::invoke(method, executor, *request, response);
+			}
 		}
 		catch (const std::exception& e)
 		{
@@ -28,6 +35,7 @@ namespace framework::utility
 	void BaseLargeBodyHandler::onParseHeaders()
 	{
 		request = make_unique<HttpRequestImplementation>(sessionsManager, serverReference, staticResources, dynamicResources, clientAddr, stream, port);
+		queryMethod = std::nullopt;
 		response.setDefault();
 
 		response.setIsValid(false);
@@ -35,7 +43,7 @@ namespace framework::utility
 		request->setParser(parser);
 
 		executor = executorsManager.getOrCreateExecutor(*request, response, executors);
-		method = Executor::getMethod(parser.getMethod());
+		method = Executor::getMethod(parser.getMethod(), queryMethod);
 	}
 
 	void BaseLargeBodyHandler::onFinishHandleChunks()

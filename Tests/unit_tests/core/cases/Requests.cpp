@@ -34,7 +34,7 @@ TEST(HelloExecutor, requestType) \
 	} \
 }
 
-std::string constructRequest(std::string_view requestType)
+static std::string constructRequest(std::string_view requestType)
 {
 	web::HttpBuilder result;
 
@@ -74,6 +74,10 @@ std::string constructRequest(std::string_view requestType)
 	{
 		result.traceRequest();
 	}
+	else if (requestType == "QUERY")
+	{
+		result.queryRequest();
+	}
 
 	return result.build();
 }
@@ -96,7 +100,7 @@ TEST(HelloExecutor, OPTIONS)
 		ASSERT_TRUE
 		(
 			parser.getResponseCode() == web::ResponseCodes::notFound ||
-			parser.getHeaders().at("Allow") == "OPTIONS, GET, POST, HEAD, PUT, DELETE, PATCH, TRACE, CONNECT"
+			parser.getHeaders().at("Allow") == "OPTIONS, GET, POST, HEAD, PUT, DELETE, PATCH, TRACE, CONNECT, QUERY"
 		) << response;
 	}
 }
@@ -159,6 +163,8 @@ BASIC_TEST(DELETE)
 BASIC_TEST(PATCH)
 
 BASIC_TEST(CONNECT)
+
+BASIC_TEST(QUERY)
 
 TEST(RoutePattern, PassingValues)
 {

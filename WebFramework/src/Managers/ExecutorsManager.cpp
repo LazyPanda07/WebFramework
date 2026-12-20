@@ -179,7 +179,7 @@ namespace framework
 				{
 					*outExecutorSettings = &executorSettings->second;
 				}
-				
+
 			}
 		}
 
@@ -190,7 +190,7 @@ namespace framework
 				*outExecutorSettings = &settings.find(parameters)->second;
 			}
 		}
-		
+
 		return executor->second.get();
 	}
 
@@ -506,14 +506,27 @@ namespace framework
 			}
 		}
 
-		void (Executor:: * method)(interfaces::IHttpRequest&, interfaces::IHttpResponse&) = Executor::getMethod(request.getMethod());
+		std::optional<decltype(&Executor::doQuery)> queryMethod;
+		void (Executor:: * method)(interfaces::IHttpRequest&, interfaces::IHttpResponse&) = Executor::getMethod(request.getMethod(), queryMethod);
 
-		if (serverType == WebServerType::threadPool && ExecutorsManager::isHeavyOperation(executor))
+		if (queryMethod)
 		{
-			return std::bind(method, executor, std::placeholders::_1, std::placeholders::_2);
-		}
+			if (serverType == WebServerType::threadPool && ExecutorsManager::isHeavyOperation(executor))
+			{
+				return std::bind(*queryMethod, executor, std::placeholders::_1, std::placeholders::_2);
+			}
 
-		std::invoke(method, executor, request, response);
+			std::invoke(*queryMethod, executor, request, response);
+		}
+		else
+		{
+			if (serverType == WebServerType::threadPool && ExecutorsManager::isHeavyOperation(executor))
+			{
+				return std::bind(method, executor, std::placeholders::_1, std::placeholders::_2);
+			}
+
+			std::invoke(method, executor, request, response);
+		}
 
 		return std::nullopt;
 	}

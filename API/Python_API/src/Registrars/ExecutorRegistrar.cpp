@@ -318,6 +318,7 @@ namespace registrar
 			.def("do_options", &framework::StatelessExecutor::doOptions, "request"_a, "response"_a)
 			.def("do_trace", &framework::StatelessExecutor::doTrace, "request"_a, "response"_a)
 			.def("do_connect", &framework::StatelessExecutor::doConnect, "request"_a, "response"_a)
+			.def("do_query", &framework::StatelessExecutor::doQuery, "request"_a, "response"_a)
 			.def("get_type", &framework::StatelessExecutor::getType);
 
 		py::class_<framework::StatefulExecutor, framework::PyStatefulExecutor>(m, "StatefulExecutor")
@@ -332,6 +333,7 @@ namespace registrar
 			.def("do_options", &framework::StatefulExecutor::doOptions, "request"_a, "response"_a)
 			.def("do_trace", &framework::StatefulExecutor::doTrace, "request"_a, "response"_a)
 			.def("do_connect", &framework::StatefulExecutor::doConnect, "request"_a, "response"_a)
+			.def("do_query", &framework::StatelessExecutor::doQuery, "request"_a, "response"_a)
 			.def("get_type", &framework::StatefulExecutor::getType)
 			.def("destroy", &framework::StatefulExecutor::destroy);
 
@@ -347,6 +349,7 @@ namespace registrar
 			.def("do_options", &framework::HeavyOperationStatelessExecutor::doOptions, "request"_a, "response"_a)
 			.def("do_trace", &framework::HeavyOperationStatelessExecutor::doTrace, "request"_a, "response"_a)
 			.def("do_connect", &framework::HeavyOperationStatelessExecutor::doConnect, "request"_a, "response"_a)
+			.def("do_query", &framework::StatelessExecutor::doQuery, "request"_a, "response"_a)
 			.def("get_type", &framework::HeavyOperationStatelessExecutor::getType);
 
 		py::class_<framework::HeavyOperationStatefulExecutor, framework::PyHeavyOperationStatefulExecutor>(m, "HeavyOperationStatefulExecutor")
@@ -361,6 +364,7 @@ namespace registrar
 			.def("do_options", &framework::HeavyOperationStatefulExecutor::doOptions, "request"_a, "response"_a)
 			.def("do_trace", &framework::HeavyOperationStatefulExecutor::doTrace, "request"_a, "response"_a)
 			.def("do_connect", &framework::HeavyOperationStatefulExecutor::doConnect, "request"_a, "response"_a)
+			.def("do_query", &framework::StatelessExecutor::doQuery, "request"_a, "response"_a)
 			.def("get_type", &framework::HeavyOperationStatefulExecutor::getType)
 			.def("destroy", &framework::HeavyOperationStatefulExecutor::destroy);
 	}

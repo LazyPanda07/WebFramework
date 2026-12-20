@@ -147,6 +147,16 @@ namespace framework
 			Executor& executor
 		);
 
+		static void isImplemented
+		(
+			std::vector<std::string>& result,
+			HttpRequest& request,
+			HttpResponse& response,
+			const std::string& methodName,
+			void(Executor::* method)(HttpRequest&, HttpResponse&) const,
+			Executor& executor
+		);
+
 	public:
 		Executor() = default;
 
@@ -492,6 +502,7 @@ namespace framework
 		Executor::isImplemented(methods, request, response, "PATCH", &Executor::doPatch, *this);
 		Executor::isImplemented(methods, request, response, "TRACE", &Executor::doTrace, *this);
 		Executor::isImplemented(methods, request, response, "CONNECT", &Executor::doConnect, *this);
+		Executor::isImplemented(methods, request, response, "QUERY", &Executor::doQuery, *this);
 
 		for (size_t i = 0; i < methods.size(); i++)
 		{
@@ -532,6 +543,37 @@ namespace framework
 		HttpResponse& response,
 		const std::string& methodName,
 		void(Executor::* method)(HttpRequest&, HttpResponse&),
+		Executor& executor
+	)
+	{
+		response.setDefault();
+
+		try
+		{
+			(executor.*method)(request, response);
+
+			result.push_back(methodName);
+		}
+		catch (const std::exception& e)
+		{
+			if (!HttpRequest::isException<exceptions::NotImplementedDoMethodException>(e))
+			{
+				result.push_back(methodName);
+			}
+		}
+		catch (...)
+		{
+			result.push_back(methodName);
+		}
+	}
+
+	inline void Executor::isImplemented
+	(
+		std::vector<std::string>& result,
+		HttpRequest& request,
+		HttpResponse& response,
+		const std::string& methodName,
+		void(Executor::* method)(HttpRequest&, HttpResponse&) const,
 		Executor& executor
 	)
 	{
