@@ -316,6 +316,7 @@ namespace framework::runtime
 		doOptions(nullptr),
 		doTrace(nullptr),
 		doConnect(nullptr),
+		doQuery(nullptr),
 		destroy(nullptr),
 		createDynamicFunction(nullptr),
 		createHeuristic(nullptr),

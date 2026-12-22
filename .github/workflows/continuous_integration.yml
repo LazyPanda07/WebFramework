@@ -22,6 +22,26 @@ permissions:
 
 
 jobs:
+  windows-visual-studio-build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+       submodules: recursive
+   
+    - name: Install Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: "${{ env.PYTHON_VERSION }}"
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Build VisualStudioSample
+      run: msbuild WebFramework.slnx -property:Configuration=Release
+
+
   windows-build:
     strategy:
       matrix:
@@ -842,6 +862,7 @@ jobs:
 
   publish:
     needs: [
+      windows-visual-studio-build,
       android-build,
       linux-multi-threaded-server-tests,
       windows-multi-threaded-server-tests,

@@ -48,7 +48,7 @@ namespace json_settings
 	inline constexpr std::string_view fullyLoadKey = "fullyLoad";
 	inline constexpr std::string_view jwtSecretVariableNameKey = "JWTSecretVariableName";
 	inline constexpr std::string_view enableExceptionMessagesKey = "enableExceptionMessages";
-	
+
 	inline constexpr std::string_view heuristicNameKey = "name";
 	inline constexpr std::string_view listOfServersKey = "listOfServers";
 	inline constexpr std::string_view heuristicKey = "heuristic";
@@ -220,7 +220,7 @@ namespace framework::logging
 		inline constexpr char cantFindWebSocketExecutor[] = "Can't find WebSocket executor with name {}";
 		inline constexpr char cantFindTaskExecutor[] = "Can't find {}";
 		inline constexpr char cantFindCSharpApi[] = "Can't find {} or {}";
-		inline constexpr char methodAlreadyInitialized[] = "Method already intialized, type name: {}, method name: {}";
+		inline constexpr char methodAlreadyInitialized[] = "Method already intialized, type name: {}, method name: {}. Maybe it is not properly initialized(not nullptr by default)";
 		inline constexpr char cantLoadRuntimeLibrary[] = "Can't find {}";
 		inline constexpr char cantFindInitializeFunction[] = "Can't find initialize_web_framework function";
 		inline constexpr char cantCreateRabbitMqSocket[] = "Can't create RabbitMQ socket";

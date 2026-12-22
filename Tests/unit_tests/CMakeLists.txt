@@ -1,7 +1,7 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
 set(UTILITY_LIBRARY_VERSION 0.13.1)
-set(NETWORKS_VERSION 1.29.0)
+set(NETWORKS_VERSION 1.29.1)
 set(LOCALIZATION_VERSION 1.5.0)
 
 set(
