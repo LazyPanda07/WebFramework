@@ -90,10 +90,16 @@ jobs:
     - name: Get current branch
       uses : LazyPanda07/extract-current-branch@master
 
-    - name: Enable CL
+    - name: Enable CL on Windows
       if: ${{ inputs.os == 'windows-latest' }}
       uses: ilammy/msvc-dev-cmd@v1.13.0
-      
+    
+    - name: Enable CL on Windows ARM
+      if: ${{ inputs.os == 'windows-11-arm' }}
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
+
     - name: Install uuid-dev
       if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
       run: |
@@ -117,7 +123,7 @@ jobs:
         python -m pip install build
         
     - name: Append WITH_STACKTRACE=ON to ADDITIONAL_BUILD_PARAMETERS on Windows at main branch
-      if: ${{ (inputs.os == 'windows-latest' || inputs.os == 'ubuntu-26.04-arm') && env.CURRENT_BRANCH == 'main' }}
+      if: ${{ (inputs.os == 'windows-latest' || inputs.os == 'windows-11-arm' || inputs.os == 'ubuntu-26.04-arm') && env.CURRENT_BRANCH == 'main' }}
       shell: bash
       run: echo "ADDITIONAL_BUILD_PARAMETERS=${ADDITIONAL_BUILD_PARAMETERS} -DWITH_STACKTRACE=ON" >> ${GITHUB_ENV}
 

@@ -166,7 +166,7 @@ if (UNIX)
 	
 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL aarch64)
+	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "aarch64")
 		set(COMPILE_TARGET LinuxARM)
 	else()
 		set(COMPILE_TARGET Linux)
@@ -199,7 +199,11 @@ elseif (WIN32)
 	add_definitions(-DNOMINMAX)
 	add_definitions(-DWIN32_LEAN_AND_MEAN)
 
-	set(COMPILE_TARGET Windows)
+	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "ARM64")
+		set(COMPILE_TARGET WindowsARM)
+	else ()
+		set(COMPILE_TARGET Windows)
+	endif()
 
 	list(APPEND 3RDPARTY_LIBS crypt32)
 else()

@@ -82,7 +82,16 @@ jobs:
         echo "DOWNLOAD_ARTIFACT_NAME=Windows" >> ${GITHUB_ENV}
         echo "DOWNLOAD_EXECUTORS_ARTIFACT_NAME=WindowsExecutors-${{ inputs.executors-api }}" >> ${GITHUB_ENV}
         echo "DOWNLOAD_TESTS_ARTIFACT_NAME=WindowsTests" >> ${GITHUB_ENV}
-        
+    
+    - name: Prepare download artifact name from WindowsARM
+      if: ${{ inputs.os == 'windows-11-arm' }}
+      shell: bash
+      run: |
+        echo "CURRENT_OS=WindowsARM" >> ${GITHUB_ENV}
+        echo "DOWNLOAD_ARTIFACT_NAME=WindowsARM" >> ${GITHUB_ENV}
+        echo "DOWNLOAD_EXECUTORS_ARTIFACT_NAME=WindowsARMExecutors-${{ inputs.executors-api }}" >> ${GITHUB_ENV}
+        echo "DOWNLOAD_TESTS_ARTIFACT_NAME=WindowsARMTests" >> ${GITHUB_ENV}
+
     - name: Prepare download artifact name from LinuxARM
       if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
       shell: bash
@@ -258,6 +267,14 @@ jobs:
         wait-for-service redis://localhost:10010
         .\${{ inputs.test-script }} ${{ inputs.web-framework-config }}
     
+    - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on WindowsARM
+      if: ${{ inputs.os == 'windows-11-arm' }}
+      shell: cmd
+      run: |
+        set RUNTIMES=${{ env.runtimes }}
+        cd Tests
+        .\${{ inputs.test-script }} ${{ inputs.web-framework-config }}
+
     - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on LinuxARM
       if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
       working-directory: Tests

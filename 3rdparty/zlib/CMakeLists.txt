@@ -19,6 +19,14 @@ set_target_properties(zlibstatic PROPERTIES
     DEBUG_POSTFIX ""
 )
 
+if (WIN32)
+	set_target_properties(
+		zlibstatic PROPERTIES
+		ARCHIVE_OUTPUT_NAME z
+	)
+endif()
+
 if (NOT ${CMAKE_SOURCE_DIR} STREQUAL ${PROJECT_SOURCE_DIR})
 	install(DIRECTORY license/ DESTINATION license)
 endif()
+ 
