@@ -74,7 +74,7 @@ WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_delete_executor_##struct_name(
 
 /**
 * Create custom executor_t function
-* Used for loading function that creates executor_t subclass
+* Used for loading function that creates executor_t instance
 * @param struct_name Create empty struct for stateless executors
 */
 #define DEFINE_DEFAULT_EXECUTOR(struct_name, executor_type) typedef struct { char _; } struct_name; DEFINE_EXECUTOR(struct_name, executor_type)

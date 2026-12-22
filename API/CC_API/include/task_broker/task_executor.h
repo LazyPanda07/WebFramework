@@ -8,12 +8,14 @@
 #include "databases/implementations/default_database.h"
 #include "databases/implementations/redis_database.h"
 #include "databases/implementations/sqlite_database.h"
+#include "databases/implementations/postgres_database.h"
 
 typedef void* task_executor_context_t;
 
 /**
-* Macro for each TaskExecutor subclass
-* Used for loading function that creates TaskExecutor subclass
+* Create custom task_executor_context_t function
+* Used for loading function that creates task_executor_context_t instance
+* @param struct_name Already defined struct name
 */
 #define DEFINE_TASK_EXECUTOR(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void* create_##struct_name##_task_cc_instance()	\
 {	\
@@ -27,10 +29,27 @@ WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_delete_task_##struct_name(void
 	\
 WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_task_execute_##struct_name(void* implementation, void* jsonData, void* context)
 
+/**
+* Create custom task_executor_context_t function
+* Used for loading function that creates task_executor_context_t instance
+* @param struct_name Create empty struct for stateless task executors
+*/
 #define DEFINE_DEFAULT_TASK_EXECUTOR(struct_name) typedef struct { char _; } struct_name; DEFINE_TASK_EXECUTOR(struct_name)
 
+/**
+* Get struct_name task_executor_context_t instance
+* @param struct_name task_executor_context_t struct
+*/
 #define WF_GET_TASK_EXECUTOR_INSTANCE(struct_name) ((*struct_name)implementation)
+
+/**
+* Get task_executor_context_t JSON parameters
+*/
 #define WF_GET_TASK_EXECUTOR_ARGUMENTS() { .implementation = jsonData, .weak = true }
+
+/**
+* Get task_executor_context_t instance
+*/
 #define WF_GET_TASK_EXECUTOR_CONTEXT() ((task_executor_context_t)context)
 
 /**

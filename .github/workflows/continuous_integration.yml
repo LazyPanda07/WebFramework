@@ -296,7 +296,7 @@ jobs:
       run: |
           mkdir build
           cd build
-          cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DBUILD_EXECUTORS=${{ matrix.executors.api }} -G ${{ env.WINDOWS_CMAKE_GENERATOR }} ..
+          cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DBUILD_EXECUTORS=${{ matrix.executors.api }} -DWITHOUT_REDIS_TESTS=ON -DWITHOUT_POSTGRES_TESTS=ON -G ${{ env.WINDOWS_CMAKE_GENERATOR }} ..
           cmake --build . -j --config Release
           cmake --install . --config Release
 
