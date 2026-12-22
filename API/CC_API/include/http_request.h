@@ -82,7 +82,7 @@ typedef enum request_state
 /**
  * @brief Raw string with query parameters
  * @param implementation http_request_t instance
- * @param rawParameters Single string with query parameters
+ * @param raw_parameters Single string with query parameters
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_raw_parameters(http_request_t implementation, char** raw_parameters);
@@ -124,7 +124,7 @@ web_framework_exception_t wf_get_http_headers(http_request_t implementation, htt
 /**
  * @brief Get single HTTP header
  * @param implementation http_request_t instance
- * @param headerName HTTP header name
+ * @param header_name HTTP header name
  * @param result HTTP header value
  * @return Error if occurred
  */
@@ -201,10 +201,10 @@ web_framework_exception_t wf_get_large_data(http_request_t implementation, large
 /**
  * @brief Send file
  * @param implementation http_request_t instance
- * @param filePath Relative path to file from assets directory
+ * @param file_path Relative path to file from assets directory
  * @param response http_response_t instance
  * @param arguments Arguments for processing if file is .wfdp
- * @param fileName Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required
+ * @param file_name Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required
  * @return Error if occurred
  */
 web_framework_exception_t wf_send_asset_file(http_request_t implementation, const char* file_path, http_response_t response, const json_object_t* arguments, const char* file_name);
@@ -212,9 +212,9 @@ web_framework_exception_t wf_send_asset_file(http_request_t implementation, cons
 /**
  * @brief Send static file
  * @param implementation http_request_t instance
- * @param filePath Relative path to file from assets directory
+ * @param file_path Relative path to file from assets directory
  * @param response http_response_t instance
- * @param fileName Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required
+ * @param file_name Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required
  * @return Error if occurred
  */
 web_framework_exception_t wf_send_static_file(http_request_t implementation, const char* file_path, http_response_t response, const char* file_name);
@@ -222,10 +222,10 @@ web_framework_exception_t wf_send_static_file(http_request_t implementation, con
 /**
  * @brief Send .wfdp file
  * @param implementation http_request_t instance
- * @param filePath Relative path to file from assets directory
+ * @param file_path Relative path to file from assets directory
  * @param response http_response_t instance
  * @param arguments Arguments for processing .wfdp file
- * @param fileName Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required
+ * @param file_name Optional parameter for specifying name of file in Content-Disposition HTTP header, ASCII name required
  * @return Error if occurred
  */
 web_framework_exception_t wf_send_dynamic_file(http_request_t implementation, const char* file_path, http_response_t response, const json_object_t* arguments, const char* file_name);
@@ -233,10 +233,10 @@ web_framework_exception_t wf_send_dynamic_file(http_request_t implementation, co
 /**
  * @brief Send file with specific chunk size
  * @param implementation http_request_t instance
- * @param filePath Relative path to file from assets directory
+ * @param file_path Relative path to file from assets directory
  * @param response http_response_t instance
- * @param fileName Name of file
- * @param chunkSize Chunk size
+ * @param file_name Name of file
+ * @param chunk_size Chunk size
  * @return Error if occurred
  */
 web_framework_exception_t wf_stream_file(http_request_t implementation, const char* file_path, http_response_t response, const char* file_name, size_t chunk_size);
@@ -244,7 +244,7 @@ web_framework_exception_t wf_stream_file(http_request_t implementation, const ch
 /**
  * @brief Register function for processing .wfdp files
  * @param implementation http_request_t instance
- * @param functionName Function name
+ * @param function_name Function name
  * @param function Callback called in processing .wfdp files
  * @param deleter Deleter for values from function
  * @return
@@ -254,7 +254,7 @@ web_framework_exception_t wf_register_dynamic_function(http_request_t implementa
 /**
  * @brief Unregister function for processing .wfdp files
  * @param implementation http_request_t instance
- * @param functionName Function name
+ * @param function_name Function name
  * @return Error if occurred
  */
 web_framework_exception_t wf_unregister_dynamic_function(http_request_t implementation, const char* function_name);
@@ -262,7 +262,7 @@ web_framework_exception_t wf_unregister_dynamic_function(http_request_t implemen
 /**
  * @brief Check is WFDP function registered
  * @param implementation http_request_t instance
- * @param functionName Function name
+ * @param function_name Function name
  * @param result Is function registered
  * @return Error if occurred
  */
@@ -288,7 +288,7 @@ web_framework_exception_t wf_get_chunks(http_request_t implementation, http_chun
 /**
  * @brief Get file content
  * @param implementation http_request_t instance
- * @param filePath Path to asset file from assets folder
+ * @param file_path Path to asset file from assets folder
  * @param result File content. Delete with free function
  * @param size File content size
  * @return Error if occurred
@@ -298,11 +298,11 @@ web_framework_exception_t wf_get_file(http_request_t implementation, const char*
 /**
  * @brief Process static files like .md
  * @param implementation http_request_t instance
- * @param fileData Static file content
+ * @param file_data Static file content
  * @param size fileData size
- * @param fileExtension Supported processing extension
+ * @param file_extension Supported processing extension
  * @param result Processed data
- * @param resultSize Processed data size
+ * @param result_size Processed data size
  * @return
  */
 web_framework_exception_t wf_process_static_file(http_request_t implementation, const char* file_data, size_t size, const char* file_extension, char** result, size_t* result_size);
@@ -310,10 +310,10 @@ web_framework_exception_t wf_process_static_file(http_request_t implementation, 
 /**
  * @brief Process .wfdp files
  * @param implementation http_request_t instance
- * @param fileData WFDP file content
+ * @param file_data WFDP file content
  * @param arguments Arguments for processing .wfdp file
  * @param result Processed data
- * @param resultSize Processed data size
+ * @param result_size Processed data size
  * @return
  */
 web_framework_exception_t wf_process_dynamic_file(http_request_t implementation, const char* file_data, size_t size, const json_object_t* arguments, char** result, size_t* result_size);
@@ -321,7 +321,7 @@ web_framework_exception_t wf_process_dynamic_file(http_request_t implementation,
 /**
  * @brief Get raw HTTP request
  * @param implementation http_request_t instance
- * @param rawRequest Raw HTTP request
+ * @param raw_request Raw HTTP request
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_raw_request(http_request_t implementation, char** raw_request);
@@ -370,33 +370,33 @@ web_framework_exception_t wf_get_current_port(http_request_t implementation, uin
 /**
  * @brief Tries to get database or create if can't get
  * @param implementation http_request_t instance
- * @param databaseName database_t name
- * @param implementationName Macro from databases/implementations
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_or_create_database_request(http_request_t implementation, const char* database_name, const char* implementationName, database_t* result);
+web_framework_exception_t wf_get_or_create_database_request(http_request_t implementation, const char* database_name, const char* implementation_name, database_t* result);
 
 /**
  * @brief Always create a new database instance
  * @param implementation http_request_t instance
- * @param databaseName database_t name
+ * @param database_name database_t name
  * @param construct_data Connect string or other construction data for database
- * @param implementationName Macro from databases/implementations
+ * @param implementation_name Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_construct_database_request(http_request_t implementation, const char* database_name, const char* construct_data, const char* implementationName, database_t* result);
+web_framework_exception_t wf_construct_database_request(http_request_t implementation, const char* database_name, const char* construct_data, const char* implementation_name, database_t* result);
 
 /**
  * @brief Get database
  * @param implementation http_request_t instance
- * @param databaseName database_t name
- * @param implementationName Macro from databases/implementations
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
  * @param result database_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_database_request(http_request_t implementation, const char* database_name, const char* implementationName, database_t* result);
+web_framework_exception_t wf_get_database_request(http_request_t implementation, const char* database_name, const char* implementation_name, database_t* result);
 
 /**
  * @brief Tries to get table from database or create if can't get
@@ -413,18 +413,18 @@ web_framework_exception_t wf_get_or_create_table_request(http_request_t implemen
 /**
  * @brief Get table from database
  * @param implementation http_request_t instance
- * @param databaseName database_t name
- * @param implementationName Macro from databases/implementations
- * @param tableName Name of table
+ * @param database_name database_t name
+ * @param implementation_name Macro from databases/implementations
+ * @param table_name Name of table
  * @param result table_t instance
  * @return Error if occurred
  */
-web_framework_exception_t wf_get_table_request(http_request_t implementation, const char* database_name, const char* implementationName, const char* table_name, table_t* result);
+web_framework_exception_t wf_get_table_request(http_request_t implementation, const char* database_name, const char* implementation_name, const char* table_name, table_t* result);
 
 /**
  * @brief Get route parameter as /page/{}
  * @param implementation http_request_t instance
- * @param routeParameterName Route parameter name
+ * @param route_parameter_name Route parameter name
  * @param result Route parameter value
  * @return Error if occurred
  */
@@ -433,7 +433,7 @@ web_framework_exception_t wf_get_route_integer_parameter(http_request_t implemen
 /**
  * @brief Get route parameter as /page/{}
  * @param implementation http_request_t instance
- * @param routeParameterName Route parameter name
+ * @param route_parameter_name Route parameter name
  * @param result Route parameter value
  * @return Error if occurred
  */
@@ -476,7 +476,7 @@ web_framework_exception_t wf_get_web_framework_instance(http_request_t implement
  * @brief Send generated chunks
  * @param implementation http_request_t instance
  * @param response http_response_t instance
- * @param chunkGenerator Function that generates chunks
+ * @param chunk_generator Function that generates chunks
  * @param data Custom data
  * @return Error if occurred
  */
@@ -486,8 +486,8 @@ web_framework_exception_t wf_send_chunks(http_request_t implementation, http_res
  * @brief Send file as chunks
  * @param implementation http_request_t instance
  * @param response http_response_t instance
- * @param fileName File name
- * @param chunkGenerator Function that generate chunks
+ * @param file_name File name
+ * @param chunk_generator Function that generate chunks
  * @param data Custom data
  * @return Error if occurred
  */
@@ -500,7 +500,7 @@ web_framework_exception_t wf_send_file_chunks(http_request_t implementation, htt
  * @param task_struct You custom struct for serializing to JSON parameters and then executes with task executor
  * @param task_executor_api Macro from task_broker/task_apis.h
  * @param task_executor_name Name of task executor
- * @param serializeTask Function that serialize task_struct into JSON
+ * @param serialize_task Function that serialize task_struct into JSON
  * @return Error if occurred
  */
 web_framework_exception_t wf_enqueue_task
@@ -516,10 +516,10 @@ web_framework_exception_t wf_enqueue_task
 /**
  * @brief Return from function with message and HTTP response code. Used for throwing errors
  * @param implementation http_request_t instance
- * @param exceptionMessage Error message
- * @param responseCode HTTP response code
- * @param logCategory Log category for logging
- * @param exceptionHash Same errors must have same hash
+ * @param exception_message Error message
+ * @param response_code HTTP response code
+ * @param log_category Log category for logging
+ * @param exception_hash Same errors must have same hash
  * @return Error if occurred
  */
 web_framework_exception_t wf_throw_web_framework_exception(http_request_t implementation, const char* exception_message, response_codes_t response_code, const char* log_category, size_t exception_hash);

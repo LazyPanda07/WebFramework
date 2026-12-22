@@ -5,6 +5,9 @@
 typedef void* web_socket_executor_t;
 typedef void* web_socket_frame_t;
 
+/**
+ * @brief Message types of WebSocket protocol
+ */
 typedef enum web_socket_frame_type
 {
 	FRAME_TYPE_CONTINUATION = 0x0,
@@ -43,8 +46,14 @@ WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_delete_web_socket_executor_##s
  */
 #define DEFINE_WEB_SOCKET_EXECUTOR_ON_RECEIVE(struct_name) WEB_FRAMEWORK_FUNCTIONS_API void web_framework_cc_web_socket_executor_on_receive_##struct_name(web_socket_executor_t executor, web_socket_frame_t frameImplementation, void(*send_data)(const uint8_t* data, uint64_t size, int32_t type, void* additionalData), void* additionalData)
 
+/**
+* Get web_socket_executor_t instance
+*/
 #define WF_GET_WEB_SOCKET_EXECUTOR(struct_name) ((*struct_name)executor)
 
+/**
+* Get web_socket_frame_t instance
+*/
 #define WF_GET_WEB_SOCKET_FRAME() ((web_socket_frame_t)frameImplementation)
 
  /**

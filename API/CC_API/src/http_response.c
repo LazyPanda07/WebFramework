@@ -33,13 +33,13 @@ web_framework_exception_t wf_set_http_version(http_response_t implementation, co
 	return exception;
 }
 
-web_framework_exception_t wf_set_http_response_code(http_response_t implementation, response_codes_t responseCode)
+web_framework_exception_t wf_set_http_response_code(http_response_t implementation, response_codes_t response_code)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void (*setResponseCode)(void* implementation, int64_t code, void** exception);
 
-	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(setResponseCode, (int64_t)responseCode, &exception);
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(setResponseCode, (int64_t)response_code, &exception);
 
 	return exception;
 }
@@ -88,13 +88,13 @@ web_framework_exception_t wf_set_http_response_default(http_response_t implement
 	return exception;
 }
 
-web_framework_exception_t wf_set_http_response_is_valid(http_response_t implementation, bool isValid)
+web_framework_exception_t wf_set_http_response_is_valid(http_response_t implementation, bool is_valid)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void (*setResponseDefault)(void* implementation, bool isValid, void** exception);
 
-	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(setResponseDefault, isValid, &exception);
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(setResponseDefault, is_valid, &exception);
 
 	return exception;
 }

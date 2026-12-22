@@ -4,7 +4,7 @@
 
 /**
  * @brief Create config_t
- * @param configPath Path to *.json config file
+ * @param config_path Path to *.json config file
  * @param config Result config_t
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
@@ -12,8 +12,8 @@ web_framework_exception_t wf_create_config_from_path(const char* config_path, co
 
 /**
  * @brief Create config_t
- * @param serverConfiguration *.json config file content
- * @param applicationDirectory Working directory
+ * @param server_configuration *.json config file content
+ * @param application_directory Working directory
  * @param config Result config_t
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */

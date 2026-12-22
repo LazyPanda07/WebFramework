@@ -110,10 +110,10 @@ web_framework_exception_t wf_set_http_version(http_response_t implementation, co
 /**
  * @brief Set HTTP response code
  * @param implementation http_response_t instance
- * @param responseCode HTTP response code
+ * @param response_code HTTP response code
  * @return Error if occurred
  */
-web_framework_exception_t wf_set_http_response_code(http_response_t implementation, response_codes_t responseCode);
+web_framework_exception_t wf_set_http_response_code(http_response_t implementation, response_codes_t response_code);
 
 /**
  * @brief Add HTTP header
@@ -151,7 +151,7 @@ web_framework_exception_t wf_set_http_response_default(http_response_t implement
 /**
  * @brief Set state of http_response_t
  * @param implementation http_response_t instance
- * @param isValid http_response_t state
+ * @param is_valid http_response_t state
  * @return Error if occurred
  */
-web_framework_exception_t wf_set_http_response_is_valid(http_response_t implementation, bool isValid);
+web_framework_exception_t wf_set_http_response_is_valid(http_response_t implementation, bool is_valid);

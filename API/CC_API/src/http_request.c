@@ -631,90 +631,90 @@ web_framework_exception_t wf_get_current_port(http_request_t implementation, uin
 	return exception;
 }
 
-web_framework_exception_t wf_get_or_create_database_request(http_request_t implementation, const char* databaseName, const char* implementationName, database_t* result)
+web_framework_exception_t wf_get_or_create_database_request(http_request_t implementation, const char* database_name, const char* implementation_name, database_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getOrCreateDatabaseRequest)(void* implementation, const char* databaseName, const char* implementationName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateDatabaseRequest, databaseName, implementationName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateDatabaseRequest, database_name, implementation_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_construct_database_request(http_request_t implementation, const char* database_name, const char* construct_data, const char* implementationName, database_t* result)
+web_framework_exception_t wf_construct_database_request(http_request_t implementation, const char* database_name, const char* construct_data, const char* implementation_name, database_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*constructDatabaseRequest)(void* implementation, const char* databaseName, const char* constructData, const char* implementationName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(constructDatabaseRequest, database_name, construct_data, implementationName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(constructDatabaseRequest, database_name, construct_data, implementation_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_database_request(http_request_t implementation, const char* databaseName, const char* implementationName, database_t* result)
+web_framework_exception_t wf_get_database_request(http_request_t implementation, const char* database_name, const char* implementation_name, database_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getDatabaseRequest)(void* implementation, const char* databaseName, const char* implementationName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getDatabaseRequest, databaseName, implementationName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getDatabaseRequest, database_name, implementation_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* databaseName, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result)
+web_framework_exception_t wf_get_or_create_table_request(http_request_t implementation, const char* database_name, const char* implementation_name, const char* table_name, const char* create_table_query, table_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getOrCreateTableRequest)(void* implementation, const char* databaseName, const char* implementationName, const char* tableName, const char* createTableQuery, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableRequest, databaseName, implementation_name, table_name, create_table_query, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getOrCreateTableRequest, database_name, implementation_name, table_name, create_table_query, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_table_request(http_request_t implementation, const char* databaseName, const char* implementationName, const char* tableName, table_t* result)
+web_framework_exception_t wf_get_table_request(http_request_t implementation, const char* database_name, const char* implementation_name, const char* table_name, table_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void* (*getTableRequest)(void* implementation, const char* databaseName, const char* implementationName, const char* tableName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getTableRequest, databaseName, implementationName, tableName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getTableRequest, database_name, implementation_name, table_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_route_integer_parameter(http_request_t implementation, const char* routeParameterName, int64_t* result)
+web_framework_exception_t wf_get_route_integer_parameter(http_request_t implementation, const char* route_parameter_name, int64_t* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef int64_t(*getRouteIntegerParameter)(void* implementation, const char* routeParameterName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteIntegerParameter, routeParameterName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteIntegerParameter, route_parameter_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_route_double_parameter(http_request_t implementation, const char* routeParameterName, double* result)
+web_framework_exception_t wf_get_route_double_parameter(http_request_t implementation, const char* route_parameter_name, double* result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef double(*getRouteDoubleParameter)(void* implementation, const char* routeParameterName, void** exception);
 
-	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteDoubleParameter, routeParameterName, &exception);
+	*result = CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteDoubleParameter, route_parameter_name, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_get_route_string_parameter(http_request_t implementation, const char* routeParameterName, char** result)
+web_framework_exception_t wf_get_route_string_parameter(http_request_t implementation, const char* route_parameter_name, char** result)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef const char* (*getRouteStringParameter)(void* implementation, const char* routeParameterName, void** exception);
 
-	*result = (char*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteStringParameter, routeParameterName, &exception);
+	*result = (char*)CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(getRouteStringParameter, route_parameter_name, &exception);
 
 	return exception;
 }
@@ -754,24 +754,24 @@ web_framework_exception_t wf_get_web_framework_instance(http_request_t implement
 	return exception;
 }
 
-web_framework_exception_t wf_send_chunks(http_request_t implementation, http_response_t response, const char* (*chunkGenerator)(void* data, size_t* size), void* data)
+web_framework_exception_t wf_send_chunks(http_request_t implementation, http_response_t response, const char* (*chunk_generator)(void* data, size_t* size), void* data)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void (*sendChunks)(void* implementation, void* response, const char* (*chunkGenerator)(void* data, size_t* size), void* data, void** exception);
 
-	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(sendChunks, response, chunkGenerator, data, &exception);
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(sendChunks, response, chunk_generator, data, &exception);
 
 	return exception;
 }
 
-web_framework_exception_t wf_send_file_chunks(http_request_t implementation, http_response_t response, const char* fileName, const char* (*chunkGenerator)(void* data, size_t* size), void* data)
+web_framework_exception_t wf_send_file_chunks(http_request_t implementation, http_response_t response, const char* file_name, const char* (*chunk_generator)(void* data, size_t* size), void* data)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void (*sendFileChunks)(void* implementation, void* response, const char* fileName, const char* (*chunkGenerator)(void* data, size_t* size), void* data, void** exception);
 
-	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(sendFileChunks, response, fileName, chunkGenerator, data, &exception);
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(sendFileChunks, response, file_name, chunk_generator, data, &exception);
 
 	return exception;
 }
@@ -820,13 +820,13 @@ web_framework_exception_t wf_enqueue_task
 	return exception;
 }
 
-web_framework_exception_t wf_throw_web_framework_exception(http_request_t implementation, const char* errorMessage, response_codes_t responseCode, const char* logCategory, size_t exceptionHash)
+web_framework_exception_t wf_throw_web_framework_exception(http_request_t implementation, const char* exception_message, response_codes_t response_code, const char* log_category, size_t exception_hash)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void (*throwWebFrameworkException)(void* implementation, const char* errorMessage, int64_t responseCode, const char* logCategory, size_t exceptionHash, void** exception);
 
-	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(throwWebFrameworkException, errorMessage, (int64_t)responseCode, logCategory, exceptionHash, &exception);
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(throwWebFrameworkException, exception_message, (int64_t)response_code, log_category, exception_hash, &exception);
 
 	return exception;
 }

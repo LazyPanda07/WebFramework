@@ -4,7 +4,7 @@
 
 /**
  * @brief Get localized string from specific language
- * @param localizationModuleName Localization module name
+ * @param localization_module_name Localization module name
  * @param key Localization string key
  * @param language Preferred language. If can't find string for that language then returns string in original language
  * @param result Localized string

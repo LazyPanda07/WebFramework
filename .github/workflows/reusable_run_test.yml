@@ -49,6 +49,11 @@ on:
         required: false
         type: string
         default: ''
+      run-tests-env:
+        description: "Environment variables for running tests as JSON"
+        required: false
+        type: string
+        default: ''
 
 
 jobs:
@@ -62,6 +67,7 @@ jobs:
       windows-redis-version: 8.0.5
       postgres-version: 17
       POSTGRES_PASSWORD: root
+      run-tests-env: ${{ inputs.run-tests-env }}
 
     steps:
     - name: Start Postgres on Windows
@@ -269,11 +275,12 @@ jobs:
     
     - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on WindowsARM
       if: ${{ inputs.os == 'windows-11-arm' }}
-      shell: cmd
+      shell: bash
       run: |
-        set RUNTIMES=${{ env.runtimes }}
+        export RUNTIMES=${{ env.runtimes }}
+        echo "${run-tests-env}" | jq -r 'to_entries[] | "\(.key)=\(.value)"' >> "${GITHUB_ENV}"
         cd Tests
-        .\${{ inputs.test-script }} ${{ inputs.web-framework-config }}
+        ./${{ inputs.test-script }} ${{ inputs.web-framework-config }}
 
     - name: Run ${{ inputs.test-script }} ${{ inputs.web-framework-config }} tests on LinuxARM
       if: ${{ inputs.os == 'ubuntu-26.04-arm' }}
