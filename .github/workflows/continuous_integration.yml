@@ -591,11 +591,6 @@ jobs:
       test-script: ${{ matrix.test-script }}
       python-version: ${{ matrix.executors.python-version }}
       dotnet: ${{ matrix.executors.dotnet }}
-      run-tests-env: |
-        {
-          "WITHOUT_POSTGRES_TESTS": "ON",
-          "WITHOUT_REDIS_TESTS": "ON"
-        }
       
 
   windows-aarch64-thread-pool-server-tests:
