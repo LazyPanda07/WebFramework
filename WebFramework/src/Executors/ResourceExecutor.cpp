@@ -275,7 +275,7 @@ namespace framework
 			return;
 		}
 
-		std::string result = this->getFile(filePath);
+		std::string result = this->getFile(filePath, true);
 		std::string extension;
 
 		if (fileName.size())
@@ -304,7 +304,7 @@ namespace framework
 			return;
 		}
 
-		std::string result = this->getFile(filePath);
+		std::string result = this->getFile(filePath, true);
 		std::string extension;
 
 		wfdpRenderer.run(arguments, result);

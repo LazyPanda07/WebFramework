@@ -80,21 +80,8 @@ namespace framework::utility
 	{
 		for (const std::filesystem::path& basePath : basePaths)
 		{
-			size_t basePathSize = basePath.string().size();
-			std::filesystem::path temp;
-
-			if (filePath.is_absolute())
-			{
-				temp = filePath;
-			}
-			else
-			{
-				temp = basePath / filePath;
-			}
-
 			std::error_code errorCode;
-
-			temp = std::filesystem::absolute(temp, errorCode);
+			std::filesystem::path temp = std::filesystem::absolute(basePath / filePath, errorCode).lexically_normal();
 
 			if (errorCode)
 			{

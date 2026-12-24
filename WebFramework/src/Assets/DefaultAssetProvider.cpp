@@ -24,6 +24,13 @@ namespace framework::asset
 
 	void DefaultAssetProvider::getAsset(std::string_view filePath, std::string& result)
 	{
+		if (std::filesystem::path(filePath).is_absolute())
+		{
+			fileManager.readBinaryFile(filePath, std::bind(&DefaultAssetProvider::readFile, std::ref(result), std::placeholders::_1));
+
+			return;
+		}
+
 		std::vector<std::filesystem::path> exceptionPaths;
 
 		for (const std::filesystem::path& assetsPath : assetsPaths)
