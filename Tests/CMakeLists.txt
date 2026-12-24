@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.27.0)
 
 include(cmake/enums.cmake)
 
-set(GTEST_VERSION 1.17.0)
+set(GTEST_VERSION 1.18.0)
 set(WEB_FRAMEWORK_LIBRARY_DIR ${CMAKE_SOURCE_DIR}/../WebFrameworkLibrary)
 set(WEB_FRAMEWORK_SDK ${WEB_FRAMEWORK_LIBRARY_DIR})
 set(GTEST_LIB_DIR ${CMAKE_SOURCE_DIR}/gtest/lib/)
