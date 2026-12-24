@@ -42,9 +42,9 @@ namespace framework::interfaces
 		*/
 		virtual void sendStaticFile(std::string_view filePath, IHttpResponse& response, std::string_view fileName) = 0;
 
-		virtual std::string getFile(std::string_view filePath) = 0;
+		virtual std::string getFile(std::string_view filePath, bool skipEscapeAssetsCheck = false) = 0;
 
-		virtual std::unique_ptr<std::istream> getFileStream(std::string_view filePath) = 0;
+		virtual std::unique_ptr<std::istream> getFileStream(std::string_view filePath, bool skipEscapeAssetsCheck = false) = 0;
 
 		virtual const std::unordered_map<std::string_view, std::unique_ptr<IStaticFileRenderer>, InsensitiveStringViewHash, InsensitiveStringViewEqual>& getStaticRenderers() const = 0;
 

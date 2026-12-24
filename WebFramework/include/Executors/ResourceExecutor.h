@@ -97,9 +97,9 @@ namespace framework
 		/// @return true if function is registered, false otherwise
 		bool isDynamicFunctionRegistered(std::string_view functionName) override;
 
-		std::string getFile(std::string_view filePath) override;
+		std::string getFile(std::string_view filePath, bool skipEscapeAssetsCheck = false) override;
 
-		std::unique_ptr<std::istream> getFileStream(std::string_view filePath) override;
+		std::unique_ptr<std::istream> getFileStream(std::string_view filePath, bool skipEscapeAssetsCheck = false) override;
 
 		const std::unordered_map<std::string_view, std::unique_ptr<interfaces::IStaticFileRenderer>, interfaces::InsensitiveStringViewHash, interfaces::InsensitiveStringViewEqual>& getStaticRenderers() const override;
 

@@ -106,26 +106,14 @@ namespace framework::utility
 				return true;
 			}
 
-			while (true)
+			if (temp.string().contains(basePath.string()))
 			{
-				if (temp.string().size() < basePathSize)
+				if (Log::isValid())
 				{
-					break;
+					Log::info("Input path: {}, resolved path: {} is valid asset", "LogAssets", filePath.string(), temp.string());
 				}
 
-				std::filesystem::path parentPath = temp.parent_path();
-
-				if (parentPath == basePath)
-				{
-					if (Log::isValid())
-					{
-						Log::info("{} is valid asset", "LogAssets", filePath.string());
-					}
-
-					return false;
-				}
-
-				temp = std::move(parentPath);
+				return false;
 			}
 		}
 

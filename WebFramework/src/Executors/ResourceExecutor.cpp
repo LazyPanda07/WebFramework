@@ -363,9 +363,9 @@ namespace framework
 		return wfdpRenderer.isDynamicFunctionRegistered(functionName);
 	}
 
-	std::string ResourceExecutor::getFile(std::string_view filePath)
+	std::string ResourceExecutor::getFile(std::string_view filePath, bool skipEscapeAssetsCheck)
 	{
-		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
+		if (!skipEscapeAssetsCheck && utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			throw exceptions::ForbiddenException(filePath);
 		}
@@ -390,9 +390,9 @@ namespace framework
 		return result;
 	}
 
-	std::unique_ptr<std::istream> ResourceExecutor::getFileStream(std::string_view filePath)
+	std::unique_ptr<std::istream> ResourceExecutor::getFileStream(std::string_view filePath, bool skipEscapeAssetsCheck)
 	{
-		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
+		if (!skipEscapeAssetsCheck && utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			throw exceptions::ForbiddenException(filePath);
 		}

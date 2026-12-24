@@ -1631,7 +1631,7 @@ void getFileExecutorSettings(ExecutorSettings executorsSettings, const char* fil
 {
 	try
 	{
-		std::string data = std::static_pointer_cast<framework::ResourceExecutor>(static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings)->resourceExecutor)->getFile(filePath);
+		std::string data = std::static_pointer_cast<framework::ResourceExecutor>(static_cast<framework::utility::JSONSettingsParser::ExecutorSettings*>(executorsSettings)->resourceExecutor)->getFile(filePath, true);
 
 		fillBuffer(data.data(), data.size(), buffer);
 	}
@@ -1815,7 +1815,7 @@ void getFileTaskExecutorContext(TaskExecutorContextObject taskExecutorContext, c
 {
 	try
 	{
-		std::string data = static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext)->resources->getFile(filePath);
+		std::string data = static_cast<framework::task_broker::TaskExecutor::TaskExecutorContext*>(taskExecutorContext)->resources->getFile(filePath, true);
 
 		fillBuffer(data.data(), data.size(), buffer);
 	}
