@@ -248,7 +248,7 @@ namespace framework
 
 	bool ResourceExecutor::fileExist(const std::filesystem::path& filePath) const
 	{
-		if (utility::escapeFromAssets(filePath.string()))
+		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			return false;
 		}
@@ -268,7 +268,7 @@ namespace framework
 
 	void ResourceExecutor::sendStaticFile(std::string_view filePath, interfaces::IHttpResponse& response, std::string_view fileName)
 	{
-		if (utility::escapeFromAssets(filePath))
+		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			this->forbiddenError(response);
 
@@ -297,7 +297,7 @@ namespace framework
 
 	void ResourceExecutor::sendDynamicFile(std::string_view filePath, interfaces::IHttpResponse& response, const void* arguments, std::string_view fileName)
 	{
-		if (utility::escapeFromAssets(filePath))
+		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			this->forbiddenError(response);
 
@@ -365,7 +365,7 @@ namespace framework
 
 	std::string ResourceExecutor::getFile(std::string_view filePath)
 	{
-		if (utility::escapeFromAssets(filePath))
+		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			throw exceptions::ForbiddenException(filePath);
 		}
@@ -392,7 +392,7 @@ namespace framework
 
 	std::unique_ptr<std::istream> ResourceExecutor::getFileStream(std::string_view filePath)
 	{
-		if (utility::escapeFromAssets(filePath))
+		if (utility::escapeFromAssets(defaultAssetProvider.getPathsToAssets(), filePath))
 		{
 			throw exceptions::ForbiddenException(filePath);
 		}

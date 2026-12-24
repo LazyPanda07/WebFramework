@@ -74,43 +74,49 @@ namespace framework::utility
 			};
 	}
 
-	bool escapeFromAssets(std::string_view filePath) noexcept
+	bool escapeFromAssets(const std::vector<std::filesystem::path>& basePaths, const std::filesystem::path& filePath)
 	{
-		int depth = 0;
-
-		while (filePath.size())
+		for (const std::filesystem::path& basePath : basePaths)
 		{
-			size_t i = 0;
+			size_t basePathSize = basePath.string().size();
+			std::filesystem::path temp;
 
-			while (i < filePath.size() && filePath[i] != '/')
+			if (filePath.is_absolute())
 			{
-				i++;
-			};
-
-			std::string_view part = filePath.substr(0, i);
-
-			if (part == "..")
+				temp = filePath;
+			}
+			else
 			{
-				if (!depth)
+				temp = basePath / filePath;
+			}
+
+			std::error_code errorCode;
+
+			temp = std::filesystem::absolute(temp, errorCode);
+
+			if (errorCode)
+			{
+				return true;
+			}
+
+			while (true)
+			{
+				if (temp.string().size() < basePathSize)
 				{
-					return true;
+					break;
 				}
 
-				depth--;
-			}
-			else if (part.size() && part != ".")
-			{
-				depth++;
-			}
+				std::filesystem::path parentPath = temp.parent_path();
 
-			if (i == filePath.size())
-			{
-				break;
-			}
+				if (parentPath == basePath)
+				{
+					return false;
+				}
 
-			filePath.remove_prefix(i + 1);
+				temp = std::move(parentPath);
+			}
 		}
 
-		return false;
+		return true;
 	}
 }
