@@ -6,6 +6,7 @@ on:
     branches: 
       - main
       - dev
+      - fixes
   workflow_dispatch:
   
 
