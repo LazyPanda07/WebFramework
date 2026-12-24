@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <format>
 
+#include <Log.h>
+
 #include "ExecutorsConstants.h"
 
 static constexpr bool equals(std::string_view first, std::string_view second) noexcept
@@ -96,6 +98,11 @@ namespace framework::utility
 
 			if (errorCode)
 			{
+				if (Log::isValid())
+				{
+					Log::info("{} is error path", "LogAssets", filePath.string());
+				}
+
 				return true;
 			}
 
@@ -110,11 +117,21 @@ namespace framework::utility
 
 				if (parentPath == basePath)
 				{
+					if (Log::isValid())
+					{
+						Log::info("{} is valid asset", "LogAssets", filePath.string());
+					}
+
 					return false;
 				}
 
 				temp = std::move(parentPath);
 			}
+		}
+
+		if (Log::isValid())
+		{
+			Log::info("{} is escaping from assets", "LogAssets", filePath.string());
 		}
 
 		return true;
