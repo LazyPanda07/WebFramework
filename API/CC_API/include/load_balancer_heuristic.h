@@ -12,38 +12,58 @@ typedef void heuristic_t;
 
 #define GENERATE_HEURISTIC_BODY() const char* ip; const char* port; bool useHTTPS
 
-#define DEFINE_HEURISTIC(structName) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API void* create##structName##CCHeuristic(const char* ip, const char* port, bool useHTTPS)	\
+#define DEFINE_HEURISTIC(struct_name) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API void* create_##struct_name##_cc_heuristic(const char* ip, const char* port)	\
 {	\
-	structName* result = (structName*)malloc(sizeof(structName));	\
+	struct_name* result = (struct_name*)malloc(sizeof(struct_name));	\
 	\
 	result->ip = ip;	\
 	result->port = port;	\
-	result->useHTTPS = useHTTPS;	\
 	\
 	return result;	\
 }	\
 	\
-WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API const char* webFrameworkCCHeuristicGetIp##structName(void* heuristic)	\
+WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API const char* web_framework_cc_heuristic_get_ip_##struct_name(void* heuristic)	\
 {	\
-	return ((structName*)heuristic)->ip;	\
+	return ((struct_name*)heuristic)->ip;	\
 }	\
 	\
-WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API const char* webFrameworkCCHeuristicGetPort##structName(void* heuristic)	\
+WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API const char* web_framework_cc_heuristic_get_port_##struct_name(void* heuristic)	\
 {	\
-	return ((structName*)heuristic)->port;	\
+	return ((struct_name*)heuristic)->port;	\
 }	\
 	\
-WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API void webFrameworkCCDeleteHeuristic##structName(void* heuristic)	\
+WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API void web_framework_cc_delete_heuristic_##struct_name(void* heuristic)	\
 {	\
-	free((structName*)heuristic);	\
+	free((struct_name*)heuristic);	\
 }
 
-#define DEFINE_DEFAULT_HEURISTIC(structName) typedef struct { GENERATE_HEURISTIC_STRUCT_BODY(); } structName; DEFINE_HEURISTIC(structName)
+/**
+* Create custom heuristic_t function
+* Used for loading function that creates heuristic_t instance
+* @param struct_name Create empty struct for heuristic
+*/
+#define DEFINE_DEFAULT_HEURISTIC(struct_name) typedef struct { GENERATE_HEURISTIC_STRUCT_BODY(); } struct_name; DEFINE_HEURISTIC(struct_name)
 
-#define DEFINE_HEURISTIC_INIT(structName) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API void webFrameworkCCHeuristicInit##structName(heuristic_t* heuristic)
+/**
+ * Create initialization function
+ * @param struct_name heuristic_t name
+ */
+#define DEFINE_HEURISTIC_INIT(struct_name) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API void web_framework_cc_heuristic_init_##struct_name(heuristic_t* heuristic)
 
-#define DEFINE_HEURISTIC_FUNCTION(structName) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API uint64_t webFrameworkCCHeuristicOperator##structName(heuristic_t* heuristic)
+/**
+* Create calculation heuristic function
+* @param struct_name heuristic_t name
+*/
+#define DEFINE_HEURISTIC_FUNCTION(struct_name) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API uint64_t web_framework_cc_heuristic_operator_##struct_name(heuristic_t* heuristic)
 
-#define DEFINE_HEURISTIC_ON_START(structName) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API uint64_t webFrameworkCCHeuristicOnStart##structName(heuristic_t* heuristic)
+/**
+* Create on start function
+* @param struct_name heuristic_t name
+*/
+#define DEFINE_HEURISTIC_ON_START(struct_name) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API uint64_t web_framework_cc_heuristic_on_start_##struct_name(heuristic_t* heuristic)
 
-#define DEFINE_HEURISTIC_ON_END(structName) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API uint64_t webFrameworkCCHeuristicOnEnd##structName(heuristic_t* heuristic)
+/**
+* Create on end function
+* @param struct_name heuristic_t name
+*/
+#define DEFINE_HEURISTIC_ON_END(struct_name) WEB_FRAMEWORK_HEURISTIC_FUNCTIONS_API uint64_t web_framework_cc_heuristic_on_end_##struct_name(heuristic_t* heuristic)

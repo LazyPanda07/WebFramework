@@ -1,24 +1,24 @@
 #include "web_framework.h"
 
-web_framework_exception_t wf_create_web_framework_from_path(const char* configPath, web_framework_t* server)
+web_framework_exception_t wf_create_web_framework_from_path(const char* config_path, web_framework_t* server)
 {
     web_framework_exception_t exception = NULL;
 
     typedef void* (*createWebFrameworkFromPath)(const char* configPath, void** exception);
 
-    server->implementation = CALL_WEB_FRAMEWORK_FUNCTION(createWebFrameworkFromPath, configPath, &exception);
+    server->implementation = CALL_WEB_FRAMEWORK_FUNCTION(createWebFrameworkFromPath, config_path, &exception);
     server->weak = false;
 
     return exception;
 }
 
-web_framework_exception_t wf_create_web_framework_from_string(const char* serverConfiguration, const char* applicationDirectory, web_framework_t* server)
+web_framework_exception_t wf_create_web_framework_from_string(const char* server_configuration, const char* application_directory, web_framework_t* server)
 {
     web_framework_exception_t exception = NULL;
 
     typedef void* (*createWebFrameworkFromString)(const char* serverConfiguration, const char* applicationDirectory, void** exception);
 
-    server->implementation = CALL_WEB_FRAMEWORK_FUNCTION(createWebFrameworkFromString, serverConfiguration, applicationDirectory, &exception);
+    server->implementation = CALL_WEB_FRAMEWORK_FUNCTION(createWebFrameworkFromString, server_configuration, application_directory, &exception);
     server->weak = false;
 
     return exception;
@@ -36,14 +36,14 @@ web_framework_exception_t wf_create_web_framework_from_config(config_t config, w
     return exception;
 }
 
-web_framework_exception_t wf_start_web_framework_server(web_framework_t web_framework, bool wait, void (*onStartServer)(uint16_t listenPort))
+web_framework_exception_t wf_start_web_framework_server(web_framework_t web_framework, bool wait, void (*on_start_server)(uint16_t listenPort))
 {
     web_framework_exception_t exception = NULL;
     void* implementation = web_framework.implementation;
 
     typedef void (*startWebFrameworkServer)(void* implementation, bool wait, void (*onStartServer)(uint16_t listenPort), void** exception);
 
-    CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(startWebFrameworkServer, wait, onStartServer, &exception);
+    CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(startWebFrameworkServer, wait, on_start_server, &exception);
 
     return exception;
 }

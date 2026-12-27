@@ -72,10 +72,10 @@ web_framework_exception_t wf_override_configuration_integer_array(config_t imple
 /**
  * @brief Override config file directory
  * @param implementation config_t
- * @param basePath New base path
+ * @param base_path New base path
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
-web_framework_exception_t wf_override_base_path(config_t implementation, const char* basePath);
+web_framework_exception_t wf_override_base_path(config_t implementation, const char* base_path);
 
 /**
  * @brief Get string from config
@@ -126,7 +126,7 @@ web_framework_exception_t wf_get_raw_configuration(config_t implementation, char
 /**
  * @brief Get config file directory
  * @param implementation config_t
- * @param basePath Result string
+ * @param base_path Result string
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
 web_framework_exception_t wf_get_base_path(config_t implementation, web_framework_string_t* base_path);

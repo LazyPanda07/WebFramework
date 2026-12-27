@@ -26,18 +26,18 @@ web_framework_exception_t wf_create_json_parser_from_object(json_parser_t* parse
 web_framework_exception_t wf_copy_json_parser(json_parser_t* parser, const json_parser_t* other);
 
 /**
- * @brief Create json_parser_t from Json formatted string
+ * @brief Create json_parser_t from JSON formatted string
  * @param parser Parser. Delete with wf_delete_json_parser function
  * @return Error if occurred
  */
 web_framework_exception_t wf_create_json_parser_from_string(const char* jsonString, json_parser_t* parser);
 
 /**
- * @brief Get JsonObject
+ * @brief Get JSONObject
  * @param implementation json_parser_t instance
  * @param key JSON key
  * @param recursive Search recursively
- * @param result Result JsonObject
+ * @param result Result JSONObject
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_json_parser_object(json_parser_t implementation, const char* key, bool recursive, json_object_t* result);
@@ -103,23 +103,23 @@ web_framework_exception_t wf_get_json_parser_boolean(json_parser_t implementatio
 web_framework_exception_t wf_get_json_parser_null(json_parser_t implementation, const char* key, bool recursive, bool* result);
 
 /**
- * @brief Get JsonArray
+ * @brief Get JSONArray
  * @param implementation json_parser_t instance
  * @param key JSON key
  * @param recursive Search recursively
- * @param result Result JsonArray
+ * @param result Result JSONArray
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_json_parser_array(json_parser_t implementation, const char* key, json_object_t* array, size_t* arraySize, bool recursive);
 
 /**
- * @brief Try to get JsonObject
+ * @brief Try to get JSONObject
  * @param implementation json_parser_t instance
  * @param key JSON key
- * @param value Result JsonObject
+ * @param value Result JSONObject
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_object(json_parser_t implementation, const char* key, json_object_t* value, bool recursive, web_framework_exception_t* exception);
 
@@ -130,7 +130,7 @@ bool wf_try_get_json_parser_object(json_parser_t implementation, const char* key
  * @param value Result string
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_string(json_parser_t implementation, const char* key, char** value, bool recursive, web_framework_exception_t* exception);
 
@@ -141,7 +141,7 @@ bool wf_try_get_json_parser_string(json_parser_t implementation, const char* key
  * @param value Result integer
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_integer(json_parser_t implementation, const char* key, int64_t* value, bool recursive, web_framework_exception_t* exception);
 
@@ -152,7 +152,7 @@ bool wf_try_get_json_parser_integer(json_parser_t implementation, const char* ke
  * @param value Result unsigned integer
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_unsigned_integer(json_parser_t implementation, const char* key, uint64_t* value, bool recursive, web_framework_exception_t* exception);
 
@@ -163,7 +163,7 @@ bool wf_try_get_json_parser_unsigned_integer(json_parser_t implementation, const
  * @param value Result double
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_double(json_parser_t implementation, const char* key, double* value, bool recursive, web_framework_exception_t* exception);
 
@@ -174,7 +174,7 @@ bool wf_try_get_json_parser_double(json_parser_t implementation, const char* key
  * @param value Result bool
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_boolean(json_parser_t implementation, const char* key, bool* value, bool recursive, web_framework_exception_t* exception);
 
@@ -184,18 +184,18 @@ bool wf_try_get_json_parser_boolean(json_parser_t implementation, const char* ke
  * @param key JSON key
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_null(json_parser_t implementation, const char* key, bool recursive, web_framework_exception_t* exception);
 
 /**
- * @brief Try to get JsonArray
+ * @brief Try to get JSONArray
  * @param implementation json_parser_t instance
  * @param key JSON key
- * @param value Result JsonArray
+ * @param value Result JSONArray
  * @param recursive Search recursively
  * @param exception Error if occurred
- * @return Has Json field
+ * @return Has JSON field
  */
 bool wf_try_get_json_parser_array(json_parser_t implementation, const char* key, json_object_t* array, size_t* arraySize, bool recursive, web_framework_exception_t* exception);
 

@@ -7,7 +7,7 @@ namespace framework::load_balancer
 {
 	CCHeuristic::CCHeuristic(std::string_view ip, std::string_view port, std::string_view heuristicName, HMODULE handle)
 	{
-		CreateHeuristicFunction creator = utility::load<CreateHeuristicFunction>(handle, std::format("create{}CCHeuristic", heuristicName));
+		CreateHeuristicFunction creator = utility::load<CreateHeuristicFunction>(handle, std::format("create_{}_cc_heuristic", heuristicName));
 
 		if (!creator)
 		{
@@ -21,13 +21,13 @@ namespace framework::load_balancer
 			utility::logAndThrowException<logging::message::cantCreateCCHeuristic, logging::category::ccHeuristic>(heuristicName);
 		}
 
-		initFunction = utility::load<InitSignature>(handle, std::format("webFrameworkCCHeuristicInit{}", heuristicName));
-		onStartFunction = utility::load<OnStartSignature>(handle, std::format("webFrameworkCCHeuristicOnStart{}", heuristicName));
-		onEndFunction = utility::load<OnEndSignature>(handle, std::format("webFrameworkCCHeuristicOnEnd{}", heuristicName));
-		getIpFunction = utility::load<GetIpSignature>(handle, std::format("webFrameworkCCHeuristicGetIp{}", heuristicName));
-		getPortFunction = utility::load<GetPortSignature>(handle, std::format("webFrameworkCCHeuristicGetPort{}", heuristicName));
-		operatorFunction = utility::load<OperatorSignature>(handle, std::format("webFrameworkCCHeuristicOperator{}", heuristicName), true);
-		deleteHeuristicFunction = utility::load<DeleteHeuristicSignature>(handle, std::format("webFrameworkCCDeleteHeuristic{}", heuristicName), true);
+		initFunction = utility::load<InitSignature>(handle, std::format("web_framework_cc_heuristic_init_{}", heuristicName));
+		onStartFunction = utility::load<OnStartSignature>(handle, std::format("web_framework_cc_heuristic_on_start_{}", heuristicName));
+		onEndFunction = utility::load<OnEndSignature>(handle, std::format("web_framework_cc_heuristic_on_end_{}", heuristicName));
+		getIpFunction = utility::load<GetIpSignature>(handle, std::format("web_framework_cc_heuristic_get_ip_{}", heuristicName));
+		getPortFunction = utility::load<GetPortSignature>(handle, std::format("web_framework_cc_heuristic_get_port_{}", heuristicName));
+		operatorFunction = utility::load<OperatorSignature>(handle, std::format("web_framework_cc_heuristic_operator_{}", heuristicName), true);
+		deleteHeuristicFunction = utility::load<DeleteHeuristicSignature>(handle, std::format("web_framework_cc_delete_heuristic_{}", heuristicName), true);
 
 		if (initFunction)
 		{

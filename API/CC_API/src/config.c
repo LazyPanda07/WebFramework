@@ -77,13 +77,13 @@ web_framework_exception_t wf_override_configuration_integer_array(config_t imple
 	return exception;
 }
 
-web_framework_exception_t wf_override_base_path(config_t implementation, const char* basePath)
+web_framework_exception_t wf_override_base_path(config_t implementation, const char* base_path)
 {
 	web_framework_exception_t exception = NULL;
 
 	typedef void (*overrideBasePath)(void* implementation, const char* basePath, void** exception);
 
-	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(overrideBasePath, basePath, &exception);
+	CALL_CLASS_MEMBER_WEB_FRAMEWORK_FUNCTION(overrideBasePath, base_path, &exception);
 
 	return exception;
 }

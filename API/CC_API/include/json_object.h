@@ -3,7 +3,7 @@
 #include "dll_handler.h"
 
 /**
- * @brief JsonObject
+ * @brief JSON object
  */
 typedef struct json_object
 {
@@ -12,87 +12,87 @@ typedef struct json_object
 } json_object_t;
 
 /**
- * @brief Create JsonObject. Delete with deleteWebFrameworkJsonObject function
- * @param json_object JsonObject
+ * @brief Create json_object_t. Delete with wf_delete_json_object function
+ * @param json_object json_object_t
  * @return Error if occurred
  */
 web_framework_exception_t wf_create_json_object(json_object_t* json_object);
 
 /**
- * @brief Copy JsonObject.
- * @param json_object Result. Delete with deleteWebFrameworkJsonObject function
- * @param other Other JsonObject
+ * @brief Copy json_object_t.
+ * @param json_object Result. Delete with wf_delete_json_object function
+ * @param other Other json_object_t
  * @return Error if occurred
  */
 web_framework_exception_t wf_copy_json_object(json_object_t* json_object, const json_object_t* other);
 
 /**
- * @brief Set JsonObject to JsonObject
- * @param json_object JsonObject instance
- * @param object JsonObject value
+ * @brief Set json_object_t to json_object_t
+ * @param json_object json_object_t instance
+ * @param object json_object_t value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_object(json_object_t* json_object, json_object_t* object);
 
 /**
- * @brief Set string to JsonObject
- * @param json_object JsonObject instance
+ * @brief Set string to json_object_t
+ * @param json_object json_object_t instance
  * @param value String value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_string(json_object_t* json_object, const char* value);
 
 /**
- * @brief Set integer to JsonObject
- * @param json_object JsonObject instance
+ * @brief Set integer to json_object_t
+ * @param json_object json_object_t instance
  * @param value Integer value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_integer(json_object_t* json_object, int64_t value);
 
 /**
- * @brief Set unsigned integer to JsonObject
- * @param json_object JsonObject instance
+ * @brief Set unsigned integer to json_object_t
+ * @param json_object json_object_t instance
  * @param value Unsigned integer value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_unsigned_integer(json_object_t* json_object, uint64_t value);
 
 /**
- * @brief Set double to JsonObject
- * @param json_object JsonObject instance
+ * @brief Set double to json_object_t
+ * @param json_object json_object_t instance
  * @param value Double value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_double(json_object_t* json_object, double value);
 
 /**
- * @brief Set bool to JsonObject
- * @param json_object JsonObject instance
+ * @brief Set bool to json_object_t
+ * @param json_object json_object_t instance
  * @param value Bool value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_boolean(json_object_t* json_object, bool value);
 
 /**
- * @brief Set NULL to JsonObject
- * @param json_object JsonObject instance
+ * @brief Set NULL to json_object_t
+ * @param json_object json_object_t instance
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_null(json_object_t* json_object);
 
 /**
- * @brief Set JsonArray to JsonObject
- * @param json_object JsonObject instance
- * @param value JsonArray value
+ * @brief Set JSON array to json_object_t
+ * @param json_object json_object_t instance
+ * @param value JSON array value
  * @return Error if occurred
  */
 web_framework_exception_t wf_set_json_object_array(json_object_t* json_object, const json_object_t* array, size_t array_size);
 
 /**
- * @brief Get JsonObject
+ * @brief Get json_object_t
  * @param json_object json_object_t instance
- * @param result Result JsonObject
+ * @param result Result json_object_t
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_json_object_object(json_object_t* json_object, json_object_t* result);
@@ -146,7 +146,7 @@ web_framework_exception_t wf_get_json_object_boolean(json_object_t* json_object,
 web_framework_exception_t wf_get_json_object_null(json_object_t* json_object, bool* result);
 
 /**
- * @brief Copy JsonArray
+ * @brief Copy JSON array
  * @param json_object json_object_t instance
  * @param array Valid json_object_t instance
  * @return Error if occurred
@@ -164,7 +164,7 @@ web_framework_exception_t wf_index_access_json_object_array(json_object_t* json_
 
 /**
  * @brief Add key to Json object and get associated object
- * @param json_object JsonObject instance
+ * @param json_object json_object_t instance
  * @param result Associated Json object, may be NULL. Valid until next call
  * @return Error if occurred
  */
@@ -172,7 +172,7 @@ web_framework_exception_t wf_assign_or_get_json_object(json_object_t* json_objec
 
 /**
  * @brief Add Json object to an array and get associated object
- * @param json_object JsonObject instance
+ * @param json_object json_object_t instance
  * @param result Associated Json object, may be NULL. Valid until next call
  * @return Error if occurred
  */
@@ -187,7 +187,7 @@ web_framework_exception_t wf_emplace_json_object(json_object_t* json_object, jso
 web_framework_exception_t wf_size_json_object(json_object_t* json_object, size_t* size);
 
 /**
- * @brief Delete JsonObject
- * @param json_object JsonObject instance
+ * @brief Delete json_object_t
+ * @param json_object json_object_t instance
  */
 void wf_delete_json_object(json_object_t* json_object);

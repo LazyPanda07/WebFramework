@@ -134,7 +134,7 @@ web_framework_exception_t wf_get_http_header(http_request_t implementation, cons
  * @brief Get body of HTTP request
  * @param implementation http_request_t instance
  * @param body HTTP body
- * @param bodySize HTTP body size
+ * @param body_size HTTP body size
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_http_body(http_request_t implementation, char** body, size_t* body_size);

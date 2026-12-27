@@ -6,20 +6,20 @@
 
 /**
  * @brief Create web_framework_t
- * @param configPath Path to *.json config
+ * @param config_path Path to *.json config
  * @param server Result web_framework_t
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
-web_framework_exception_t wf_create_web_framework_from_path(const char* configPath, web_framework_t* server);
+web_framework_exception_t wf_create_web_framework_from_path(const char* config_path, web_framework_t* server);
 
 /**
  * @brief Create web_framework_t
- * @param serverConfiguration *.json config file content 
- * @param applicationDirectory Working directory
+ * @param server_configuration *.json config file content 
+ * @param application_directory Working directory
  * @param server Result web_framework_t
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
-web_framework_exception_t wf_create_web_framework_from_string(const char* serverConfiguration, const char* applicationDirectory, web_framework_t* server);
+web_framework_exception_t wf_create_web_framework_from_string(const char* server_configuration, const char* application_directory, web_framework_t* server);
 
 /**
  * @brief Create web_framework_t
@@ -33,10 +33,10 @@ web_framework_exception_t wf_create_web_framework_from_config(config_t config, w
  * @brief Start server
  * @param web_framework web_framework_t
  * @param wait Wait until server stop
- * @param onStartServer On start server callback
+ * @param on_start_server On start server callback
  * @return NULL if no errors. Call getErrorMessage for getting error message
  */
-web_framework_exception_t wf_start_web_framework_server(web_framework_t web_framework, bool wait, void (*onStartServer)(uint16_t listenPort));
+web_framework_exception_t wf_start_web_framework_server(web_framework_t web_framework, bool wait, void (*on_start_server)(uint16_t listenPort));
 
 /**
  * @brief Stop server
