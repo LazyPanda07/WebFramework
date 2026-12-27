@@ -223,6 +223,12 @@ namespace registrar
 
 		m.def("get_supported_features", &framework::utility::getSupportedFeatures);
 
+		m.def("log_verbose", &framework::utility::log::verbose<>, "message"_a, "category"_a);
+		m.def("log_info", &framework::utility::log::info<>, "message"_a, "category"_a);
+		m.def("log_warning", &framework::utility::log::warning<>, "message"_a, "category"_a);
+		m.def("log_error", &framework::utility::log::error<>, "message"_a, "category"_a);
+		m.def("log_fatal_error", &framework::utility::log::fatalError<>, "message"_a, "category"_a, "exit_code"_a);
+
 		py::register_exception<framework::exceptions::WebFrameworkException>(m, "WebFrameworkException");
 	}
 

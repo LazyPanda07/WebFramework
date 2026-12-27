@@ -37,6 +37,26 @@ public static partial class WebFrameworkUtility
 	[LibraryImport(DLLHandler.LIBRARY_NAME)]
 	private static partial IntPtr getSupportedFeatures(ref IntPtr exception);
 
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	private static partial bool logVerbose(string message, string category, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	private static partial bool logInfo(string message, string category, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	private static partial bool logWarning(string message, string category, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	private static partial bool logError(string message, string category, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	private static partial bool logFatalError(string message, string category, int exitCode, ref IntPtr exception);
+
 	private static string GetStringData(IntPtr stringImplementation)
 	{
 		string result = Marshal.PtrToStringUTF8(getDataFromString(stringImplementation))!;
@@ -180,5 +200,111 @@ public static partial class WebFrameworkUtility
 		}
 
 		return GetStringData(result);
+	}
+
+	/// <summary>
+	/// Log verbose information
+	/// </summary>
+	/// <param name="message">Log message</param>
+	/// <param name="category">Log category</param>
+	/// <returns>true if logging is available</returns>
+	/// <exception cref="WebFrameworkException"></exception>
+	public static bool LogVerbose(string message, string category)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		bool result = logVerbose(message, category, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	/// <summary>
+	/// Log some information
+	/// </summary>
+	/// <param name="message">Log message</param>
+	/// <param name="category">Log category</param>
+	/// <returns>true if logging is available</returns>
+	/// <exception cref="WebFrameworkException"></exception>
+	public static bool LogInfo(string message, string category)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		bool result = logInfo(message, category, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	/// <summary>
+	/// Log warning
+	/// </summary>
+	/// <param name="message">Log message</param>
+	/// <param name="category">Log category</param>
+	/// <returns>true if logging is available</returns>
+	/// <exception cref="WebFrameworkException"></exception>
+	public static bool LogWarning(string message, string category)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		bool result = logWarning(message, category, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	/// <summary>
+	/// Log error
+	/// </summary>
+	/// <param name="message">Log message</param>
+	/// <param name="category">Log category</param>
+	/// <returns>true if logging is available</returns>
+	/// <exception cref="WebFrameworkException"></exception>
+	public static bool LogError(string message, string category)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		bool result = logError(message, category, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	/// <summary>
+	/// Log fatal error and exit program with exit code
+	/// </summary>
+	/// <param name="message">Log message</param>
+	/// <param name="category">Log category</param>
+	/// <param name="exitCode">Program exit code</param>
+	/// <returns>true if logging is available</returns>
+	/// <exception cref="WebFrameworkException"></exception>
+	public static bool LogFatalError(string message, string category, int exitCode)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		bool result = logFatalError(message, category, exitCode, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
 	}
 }
