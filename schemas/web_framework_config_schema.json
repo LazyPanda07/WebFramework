@@ -452,9 +452,10 @@
         },
         "verbosityLeveL": {
           "type": "string",
-          "description": "Verbosity level of internal logging",
+          "description": "Verbosity level of logging",
           "enum": [
             "verbose",
+            "info",
             "warning",
             "error"
           ]

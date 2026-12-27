@@ -65,3 +65,99 @@ web_framework_exception_t wf_get_supported_features(web_framework_string_t* resu
 
 	return exception;
 }
+
+web_framework_exception_t wf_log_verbose(const char* message, const char* category, bool* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef bool (*logVerbose)(const char* message, const char* category, void** exception);
+
+	bool temp = CALL_WEB_FRAMEWORK_FUNCTION(logVerbose, message, category, &exception);
+
+	if (result)
+	{
+		*result = temp;
+	}
+
+	return exception;
+}
+
+web_framework_exception_t wf_log_info(const char* message, const char* category, bool* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef bool (*logInfo)(const char* message, const char* category, void** exception);
+
+	bool temp = CALL_WEB_FRAMEWORK_FUNCTION(logInfo, message, category, &exception);
+
+	if (result)
+	{
+		*result = temp;
+	}
+
+	return exception;
+}
+
+web_framework_exception_t wf_log_warning(const char* message, const char* category, bool* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef bool (*logWarning)(const char* message, const char* category, void** exception);
+
+	bool temp = CALL_WEB_FRAMEWORK_FUNCTION(logWarning, message, category, &exception);
+
+	if (result)
+	{
+		*result = temp;
+	}
+
+	return exception;
+}
+
+web_framework_exception_t wf_log_error(const char* message, const char* category, bool* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef bool (*logError)(const char* message, const char* category, void** exception);
+
+	bool temp = CALL_WEB_FRAMEWORK_FUNCTION(logError, message, category, &exception);
+
+	if (result)
+	{
+		*result = temp;
+	}
+
+	return exception;
+}
+
+web_framework_exception_t wf_log_fatal_error(const char* message, const char* category, int32_t exit_code, bool* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef bool (*logFatalError)(const char* message, const char* category, int32_t exitCode, void** exception);
+
+	bool temp = CALL_WEB_FRAMEWORK_FUNCTION(logFatalError, message, category, exit_code, &exception);
+
+	if (result)
+	{
+		*result = temp;
+	}
+
+	return exception;
+}
+
+web_framework_exception_t wf_set_log_verbosity(web_framework_log_verbosity_t verbosity, bool* result)
+{
+	web_framework_exception_t exception = NULL;
+
+	typedef bool (*setLogVerbosity)(int32_t verbosity, void** exception);
+
+	bool temp = CALL_WEB_FRAMEWORK_FUNCTION(setLogVerbosity, verbosity, &exception);
+
+	if (result)
+	{
+		*result = temp;
+	}
+
+	return exception;
+}

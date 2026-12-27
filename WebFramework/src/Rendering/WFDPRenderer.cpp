@@ -228,7 +228,7 @@ namespace framework
 			{
 				if (Log::isValid())
 				{
-					Log::info<logging::message::callDynamicFunction, logging::category::dynamicFunction>(functionName);
+					Log::verbose<logging::message::callDynamicFunction, logging::category::dynamicFunction>(functionName);
 				}
 
 				if (defaultArguments.size() != (std::numeric_limits<size_t>::max)())

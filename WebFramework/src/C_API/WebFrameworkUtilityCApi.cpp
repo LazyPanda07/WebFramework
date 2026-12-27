@@ -3541,6 +3541,184 @@ String createJwtWithContext(JsonObject data, int64_t expirationTimeInMinutes, We
 	return createJwtWithString(data, expirationTimeInMinutes, instance.getJwtSecretName().data(), exception);
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool logVerbose(const char* message, const char* category, Exception* exception)
+{
+	try
+	{
+		if (Log::isValid())
+		{
+			Log::verbose(message, category);
+
+			return true;
+		}
+
+		return false;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return false;
+}
+
+bool logInfo(const char* message, const char* category, Exception* exception)
+{
+	try
+	{
+		if (Log::isValid())
+		{
+			Log::info(message, category);
+
+			return true;
+		}
+
+		return false;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return false;
+}
+
+bool logWarning(const char* message, const char* category, Exception* exception)
+{
+	try
+	{
+		if (Log::isValid())
+		{
+			Log::warning(message, category);
+
+			return true;
+		}
+
+		return false;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return false;
+}
+
+bool logError(const char* message, const char* category, Exception* exception)
+{
+	try
+	{
+		if (Log::isValid())
+		{
+			Log::error(message, category);
+
+			return true;
+		}
+
+		return false;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return false;
+}
+
+bool logFatalError(const char* message, const char* category, int32_t exitCode, Exception* exception)
+{
+	try
+	{
+		if (Log::isValid())
+		{
+			Log::fatalError(message, category, exitCode);
+
+			return true;
+		}
+
+		return false;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+
+	return false;
+}
+
+bool setLogVerbosity(int32_t verbosityLevel, Exception* exception)
+{
+	try
+	{
+		if (Log::isValid())
+		{
+			Log::setVerbosityLevel(static_cast<Log::VerbosityLevel>(verbosityLevel));
+
+			return true;
+		}
+		
+		return false;
+	}
+	catch (const framework::exceptions::AlreadyLoggedException& e)
+	{
+		CREATE_EXCEPTION();
+	}
+	catch (const std::exception& e)
+	{
+		LOG_AND_CREATE_EXCEPTION();
+	}
+	catch (...)
+	{
+		UNEXPECTED_EXCEPTION();
+	}
+	
+	return false;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 String getSupportedFeatures(Exception* exception)
 {
 	enum Features : uint64_t

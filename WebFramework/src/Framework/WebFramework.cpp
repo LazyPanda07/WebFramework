@@ -104,6 +104,10 @@ namespace framework
 			{
 				return Log::VerbosityLevel::verbose;
 			}
+			else if (verbosity == "info")
+			{
+				return Log::VerbosityLevel::info;
+			}
 			else if (verbosity == "warning")
 			{
 				return Log::VerbosityLevel::warning;
@@ -212,9 +216,7 @@ namespace framework
 			return;
 		}
 
-		bool usingLogging = false;
-
-		if (loggingSettings.tryGet<bool>(json_settings::usingLoggingKey, usingLogging) && usingLogging)
+		if (bool usingLogging = false; loggingSettings.tryGet<bool>(json_settings::usingLoggingKey, usingLogging) && usingLogging)
 		{
 			std::string logsPath;
 			const std::string& dateFormat = loggingSettings[json_settings::dateFormatKey].get<std::string>();

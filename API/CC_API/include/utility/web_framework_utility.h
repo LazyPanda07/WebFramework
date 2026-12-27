@@ -6,6 +6,17 @@
 #define DEFAULT_CHUNK_SIZE 14680064
 
 /**
+ * @brief WebFramework logging verbosity
+ */
+typedef enum web_framework_log_verbosity
+{
+	VERBOSE_VERBOSITY,
+	INFO_VERBOSITY,
+	WARNING_VERBOSITY,
+	ERROR_VERBOSITY
+} web_framework_log_verbosity_t;
+
+/**
  * @brief Generate UUID in format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
  * @param result UUID. Delete with wf_delete_string function
  * @return Error if occurred
@@ -58,3 +69,57 @@ web_framework_exception_t wf_create_jwt_with_context(json_object_t* data, int64_
  * @return Error if occurred
  */
 web_framework_exception_t wf_get_supported_features(web_framework_string_t* result);
+
+/**
+ * @brief Log verbose information
+ * @param message Log message
+ * @param category Log category
+ * @param result Optional. true if logging is available
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_log_verbose(const char* message, const char* category, bool* result);
+
+/**
+ * @brief Log some information
+ * @param message Log message
+ * @param category Log category
+ * @param result Optional. true if logging is available
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_log_info(const char* message, const char* category, bool* result);
+
+/**
+ * @brief Log warning
+ * @param message Log message
+ * @param category Log category
+ * @param result Optional. true if logging is available
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_log_warning(const char* message, const char* category, bool* result);
+
+/**
+ * @brief Log error
+ * @param message Log message
+ * @param category Log category
+ * @param result Optional. true if logging is available
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_log_error(const char* message, const char* category, bool* result);
+
+/**
+ * @brief Log fatal error and exit program with exit code
+ * @param message Log message
+ * @param category Log category
+ * @param exit_code Program exit code
+ * @param result Optional. true if logging is available
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_log_fatal_error(const char* message, const char* category, int32_t exit_code, bool* result);
+
+/**
+ * @brief Set WebFramework logging verbosity
+ * @param verbosity Log verbosity
+ * @param result Optional. true if logging is available
+ * @return Error if occurred
+ */
+web_framework_exception_t wf_set_log_verbosity(web_framework_log_verbosity_t verbosity, bool* result);

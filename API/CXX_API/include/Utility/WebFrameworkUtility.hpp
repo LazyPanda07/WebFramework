@@ -8,6 +8,20 @@
 #include "JsonObject.hpp"
 #include "WebFramework.hpp"
 
+namespace framework::utility::log
+{
+	/**
+	* @brief WebFramework logging verbosity
+	*/
+	enum class WebFrameworkVerbosity
+	{
+		verbose,
+		info,
+		warning,
+		error
+	};
+}
+
 namespace framework::utility
 {
 	namespace uuid
@@ -46,6 +60,67 @@ namespace framework::utility
 		std::string createJwt(const JsonObject& data, std::chrono::minutes expirationTime, std::string_view jwtSecretVariableName = "JWT_SECRET");
 
 		std::string createJwt(const JsonObject& data, std::chrono::minutes expirationTime, const WebFramework& frameworkInstance);
+	}
+
+	namespace log
+	{
+		/**
+		 * @brief Log verbose information
+		 * @param format Log formatted message that will be used in std::format if ...args is present
+		 * @param category Log category
+		 * @param ...args std::format arguments
+		 * @return true if logging is available
+		 */
+		template<typename... Args>
+		bool verbose(std::string_view format, std::string_view category, Args&&... args);
+
+		/**
+		 * @brief Log some information
+		 * @param format Log formatted message that will be used in std::format if ...args is present
+		 * @param category Log category
+		 * @param ...args std::format arguments
+		 * @return true if logging is available
+		 */
+		template<typename... Args>
+		bool info(std::string_view format, std::string_view category, Args&&... args);
+
+		/**
+		 * @brief Log warning
+		 * @param format Log formatted message that will be used in std::format if ...args is present
+		 * @param category Log category
+		 * @param ...args std::format arguments
+		 * @return true if logging is available
+		 */
+		template<typename... Args>
+		bool warning(std::string_view format, std::string_view category, Args&&... args);
+
+		/**
+		 * @brief Log error
+		 * @param format Log formatted message that will be used in std::format if ...args is present
+		 * @param category Log category
+		 * @param ...args std::format arguments
+		 * @return true if logging is available
+		 */
+		template<typename... Args>
+		bool error(std::string_view format, std::string_view category, Args&&... args);
+
+		/**
+		 * @brief Log fatal error and exit program with exit code
+		 * @param format Log formatted message that will be used in std::format if ...args is present
+		 * @param category Log category
+		 * @param exitCode Program exit code
+		 * @param ...args std::format arguments
+		 * @return true if logging is available
+		 */
+		template<typename... Args>
+		bool fatalError(std::string_view format, std::string_view category, int32_t exitCode, Args&&... args);
+
+		/**
+		* @brief Set WebFramework logging verbosity
+		* @param verbosity Log verbosity
+		* @return true if logging is available
+		*/
+		bool setVerbosity(WebFrameworkVerbosity verbosity);
 	}
 
 	/**
@@ -148,6 +223,149 @@ namespace framework::utility
 			}
 
 			return instance.getString(result);
+		}
+	}
+
+	namespace log
+	{
+		template<typename... Args>
+		inline bool verbose(std::string_view format, std::string_view category, Args&&... args)
+		{
+			using logVerbose = bool(*)(const char* message, const char* category, void** exception);
+			void* exception = nullptr;
+
+			bool result = false;
+
+			if constexpr (sizeof...(args))
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logVerbose, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+			}
+			else
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logVerbose, format.data(), category.data(), &exception);
+			}
+
+			if (exception)
+			{
+				throw exceptions::WebFrameworkException(exception);
+			}
+
+			return result;
+		}
+
+		template<typename... Args>
+		inline bool info(std::string_view format, std::string_view category, Args&&... args)
+		{
+			using logInfo = bool(*)(const char* message, const char* category, void** exception);
+			void* exception = nullptr;
+
+			bool result = false;
+
+			if constexpr (sizeof...(args))
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logInfo, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+			}
+			else
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logInfo, format.data(), category.data(), &exception);
+			}
+
+			if (exception)
+			{
+				throw exceptions::WebFrameworkException(exception);
+			}
+
+			return result;
+		}
+
+		template<typename... Args>
+		inline bool warning(std::string_view format, std::string_view category, Args&&... args)
+		{
+			using logWarning = bool(*)(const char* message, const char* category, void** exception);
+			void* exception = nullptr;
+
+			bool result = false;
+
+			if constexpr (sizeof...(args))
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logWarning, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+			}
+			else
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logWarning, format.data(), category.data(), &exception);
+			}
+
+			if (exception)
+			{
+				throw exceptions::WebFrameworkException(exception);
+			}
+
+			return result;
+		}
+
+		template<typename... Args>
+		inline bool error(std::string_view format, std::string_view category, Args&&... args)
+		{
+			using logError = bool(*)(const char* message, const char* category, void** exception);
+			void* exception = nullptr;
+
+			bool result = false;
+
+			if constexpr (sizeof...(args))
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logError, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+			}
+			else
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logError, format.data(), category.data(), &exception);
+			}
+
+			if (exception)
+			{
+				throw exceptions::WebFrameworkException(exception);
+			}
+
+			return result;
+		}
+
+		template<typename... Args>
+		inline bool fatalError(std::string_view format, std::string_view category, int32_t exitCode, Args&&... args)
+		{
+			using logFatalError = bool(*)(const char* message, const char* category, int32_t exitCode, void** exception);
+			void* exception = nullptr;
+
+			bool result = false;
+
+			if constexpr (sizeof...(args))
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logFatalError, std::format(format, std::forward<Args>(args)...).data(), category.data(), exitCode, &exception);
+			}
+			else
+			{
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logFatalError, format.data(), category.data(), exitCode, &exception);
+			}
+
+			if (exception)
+			{
+				throw exceptions::WebFrameworkException(exception);
+			}
+
+			return result;
+		}
+
+		inline bool setVerbosity(WebFrameworkVerbosity verbosity)
+		{
+			using setLogVerbosity = bool(*)(int32_t verbosity, void** exception);
+			void* exception = nullptr;
+
+			bool result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(setLogVerbosity, static_cast<int32_t>(verbosity), &exception);
+
+			if (exception)
+			{
+				throw exceptions::WebFrameworkException(exception);
+			}
+
+			return result;
 		}
 	}
 

@@ -317,6 +317,22 @@ EXPORT String createJwtWithString(JsonObject data, int64_t expirationTimeInMinut
 
 EXPORT String createJwtWithContext(JsonObject data, int64_t expirationTimeInMinutes, WebFramework frameworkInstance, Exception* exception);
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+EXPORT bool logVerbose(const char* message, const char* category, Exception* exception);
+
+EXPORT bool logInfo(const char* message, const char* category, Exception* exception);
+
+EXPORT bool logWarning(const char* message, const char* category, Exception* exception);
+
+EXPORT bool logError(const char* message, const char* category, Exception* exception);
+
+EXPORT bool logFatalError(const char* message, const char* category, int32_t exitCode, Exception* exception);
+
+EXPORT bool setLogVerbosity(int32_t verbosityLevel, Exception* exception);
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 EXPORT String getSupportedFeatures(Exception* exception);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
