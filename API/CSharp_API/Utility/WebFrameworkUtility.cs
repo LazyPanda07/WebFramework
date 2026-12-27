@@ -3,7 +3,14 @@
 using Framework.Exceptions;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+
+public enum WebFrameworkLogVerbosity
+{
+	Verbose,
+	Info,
+	Warning,
+	Error
+}
 
 public static partial class WebFrameworkUtility
 {
@@ -56,6 +63,10 @@ public static partial class WebFrameworkUtility
 	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
 	[return: MarshalAs(UnmanagedType.I1)]
 	private static partial bool logFatalError(string message, string category, int exitCode, ref IntPtr exception);
+
+	[LibraryImport(DLLHandler.LIBRARY_NAME, StringMarshalling = StringMarshalling.Utf8)]
+	[return: MarshalAs(UnmanagedType.I1)]
+	private static partial bool setLogVerbosity(int verbosity, ref IntPtr exception);
 
 	private static string GetStringData(IntPtr stringImplementation)
 	{
@@ -299,6 +310,20 @@ public static partial class WebFrameworkUtility
 		IntPtr exception = IntPtr.Zero;
 
 		bool result = logFatalError(message, category, exitCode, ref exception);
+
+		if (exception != IntPtr.Zero)
+		{
+			throw new WebFrameworkException(exception);
+		}
+
+		return result;
+	}
+
+	public static bool SetLogVerbosity(WebFrameworkLogVerbosity verbosity)
+	{
+		IntPtr exception = IntPtr.Zero;
+
+		bool result = setLogVerbosity((int)verbosity, ref exception);
 
 		if (exception != IntPtr.Zero)
 		{

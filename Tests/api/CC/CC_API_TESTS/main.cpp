@@ -73,6 +73,15 @@ TEST(API, SHA256)
 	ASSERT_TRUE(assertTrue) << outErrorMessage;
 }
 
+TEST(API, Log)
+{
+	bool assertTrue;
+
+	logTest(&assertTrue);
+
+	ASSERT_TRUE(assertTrue);
+}
+
 int main(int argc, char** argv)
 {
 	testing::InitGoogleTest(&argc, argv);

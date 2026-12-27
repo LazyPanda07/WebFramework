@@ -92,11 +92,51 @@ TEST(API, Utility)
 	ASSERT_EQ(framework::utility::encoding::generateSha256("qwe"), "489CD5DBC708C7E541DE4D7CD91CE6D0F1613573B7FC5B40D3942CCB9555CF35");
 }
 
+TEST(API, Log)
+{
+	ASSERT_TRUE(framework::utility::log::setVerbosity(framework::utility::log::WebFrameworkVerbosity::verbose));
+
+	ASSERT_TRUE(framework::utility::log::verbose("Verbose CXX API {}", "LogCXX", __LINE__));
+	ASSERT_TRUE(framework::utility::log::info("Info CXX API {}", "LogCXX", __LINE__));
+	ASSERT_TRUE(framework::utility::log::warning("Warning CXX API {}", "LogCXX", __LINE__));
+	ASSERT_TRUE(framework::utility::log::error("Error CXX API {}", "LogCXX", __LINE__));
+}
+
 int main(int argc, char** argv) try
 {
 	testing::InitGoogleTest(&argc, argv);
 
 	framework::utility::initializeWebFramework();
+
+	framework::WebFramework framework
+	(
+		R"({
+  "WebServer": {
+    "ip": "127.0.0.1",
+    "port": 15000,
+    "timeout": 0
+  },
+  "Proxy": {
+    "proxiedServers": []
+  },
+  "WebFramework": {
+    "settingsPaths": [],
+    "loadSources": [
+      "current"
+    ],
+    "assetsPath": "assets",
+    "templatesPath": "templates",
+    "cachingSize": 536870912,
+    "webServerType": "proxy",
+  },
+  "Logging": {
+    "usingLogging": true,
+    "dateFormat": "DMY",
+    "logFileSize": 134217728
+  }
+})",
+std::filesystem::current_path().string()
+);
 
 	return RUN_ALL_TESTS();
 }

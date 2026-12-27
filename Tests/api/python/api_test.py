@@ -1,6 +1,7 @@
 import json
 import pathlib
 import unittest
+import inspect
 
 from web_framework_api import *
 
@@ -97,6 +98,20 @@ class ConfigOverrideIntegerArray(unittest.TestCase):
         value = json.loads(self.config.get_configuration())["WebServer"]["port"]
 
         self.assertEqual(value, [15])
+
+
+class Log(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.server = WebFramework("proxy_config.json")
+
+    def test(self):
+        self.assertTrue(set_log_verbosity(WebFrameworkLogVerbosity.VERBOSE))
+
+        self.assertTrue(log_verbose(f"Verbose Python API {inspect.currentframe().f_back.f_lineno}", "LogPython"))
+        self.assertTrue(log_info(f"Info Python API {inspect.currentframe().f_back.f_lineno}", "LogPython"))
+        self.assertTrue(log_warning(f"Warning Python API {inspect.currentframe().f_back.f_lineno}", "LogPython"))
+        self.assertTrue(log_error(f"Error Python API {inspect.currentframe().f_back.f_lineno}", "LogPython"))
 
 
 if __name__ == '__main__':

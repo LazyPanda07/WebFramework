@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="AnyCPU" />
+  </Configurations>
+  <Project Path="CSharpAPI/CSharpAPI.csproj" />
+  <Project Path="CSharpLoadBalancerServer/CSharpLoadBalancerServer.csproj" />
+  <Project Path="CSharpProxyServer/CSharpProxyServer.csproj" />
+  <Project Path="CSharpServer/CSharpServer.csproj" />
+</Solution>

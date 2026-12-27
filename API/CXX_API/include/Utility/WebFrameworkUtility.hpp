@@ -1,6 +1,8 @@
 #pragma once
 
 #include <chrono>
+#include <format>
+#include <string_view>
 
 #include "DLLHandler.hpp"
 #include "Exceptions/WebFrameworkException.hpp"
@@ -238,7 +240,7 @@ namespace framework::utility
 
 			if constexpr (sizeof...(args))
 			{
-				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logVerbose, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logVerbose, std::vformat(format, std::make_format_args(args...)).data(), category.data(), &exception);
 			}
 			else
 			{
@@ -263,7 +265,7 @@ namespace framework::utility
 
 			if constexpr (sizeof...(args))
 			{
-				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logInfo, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logInfo, std::vformat(format, std::make_format_args(args...)).data(), category.data(), &exception);
 			}
 			else
 			{
@@ -288,7 +290,7 @@ namespace framework::utility
 
 			if constexpr (sizeof...(args))
 			{
-				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logWarning, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logWarning, std::vformat(format, std::make_format_args(args...)).data(), category.data(), & exception);
 			}
 			else
 			{
@@ -313,7 +315,7 @@ namespace framework::utility
 
 			if constexpr (sizeof...(args))
 			{
-				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logError, std::format(format, std::forward<Args>(args)...).data(), category.data(), &exception);
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logError, std::vformat(format, std::make_format_args(args...)).data(), category.data(), & exception);
 			}
 			else
 			{
@@ -338,7 +340,7 @@ namespace framework::utility
 
 			if constexpr (sizeof...(args))
 			{
-				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logFatalError, std::format(format, std::forward<Args>(args)...).data(), category.data(), exitCode, &exception);
+				result = DllHandler::getInstance().CALL_WEB_FRAMEWORK_FUNCTION(logFatalError, std::vformat(format, std::make_format_args(args...)).data(), category.data(), exitCode, & exception);
 			}
 			else
 			{

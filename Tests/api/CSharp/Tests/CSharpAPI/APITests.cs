@@ -1,7 +1,9 @@
+using Framework;
 using Framework.Utility;
 using Newtonsoft.Json;
 using System.Text;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 #pragma warning disable CS8602
 
@@ -27,13 +29,18 @@ public class APITests(ITestOutputHelper output)
 		return result.ToString();
 	}
 
-	private static unsafe Config CreateConfig()
+	private static Config CreateConfig()
 	{
 		return new("multi_threaded_config.json");
 	}
 
+	private static int GetCurrentLine([CallerLineNumber] int line = 0)
+	{
+		return line;
+	}
+
 	[Fact]
-	public unsafe void ConfigConstructors()
+	public void ConfigConstructors()
 	{
 		Config configFromPath = CreateConfig();
 		Config configFromStrings = new(GetConfiguration(), Directory.GetCurrentDirectory());
@@ -44,7 +51,7 @@ public class APITests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public unsafe void ConfigOverrideString()
+	public void ConfigOverrideString()
 	{
 		Config config = CreateConfig();
 
@@ -61,7 +68,7 @@ public class APITests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public unsafe void ConfigOverrideInteger()
+	public void ConfigOverrideInteger()
 	{
 		Config config = CreateConfig();
 
@@ -77,7 +84,7 @@ public class APITests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public unsafe void ConfigOverrideBool()
+	public void ConfigOverrideBool()
 	{
 		Config config = CreateConfig();
 
@@ -93,7 +100,7 @@ public class APITests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public unsafe void ConfigOverrideStringArray()
+	public void ConfigOverrideStringArray()
 	{
 		Config config = CreateConfig();
 
@@ -107,7 +114,7 @@ public class APITests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public unsafe void ConfigOverrideIntegerArray()
+	public void ConfigOverrideIntegerArray()
 	{
 		Config config = CreateConfig();
 
@@ -118,5 +125,18 @@ public class APITests(ITestOutputHelper output)
 		Assert.NotEqual(data, null);
 
 		Assert.Contains(15, data.WebServer.port);
+	}
+
+	[Fact]
+	public void Log()
+	{
+		using WebFramework framework = new("proxy_config.json");
+
+		Assert.True(WebFrameworkUtility.SetLogVerbosity(WebFrameworkLogVerbosity.Verbose));
+
+		Assert.True(WebFrameworkUtility.LogVerbose($"Verbose CSharp API {GetCurrentLine()}", "LogCSharp"));
+		Assert.True(WebFrameworkUtility.LogInfo($"Info CSharp API {GetCurrentLine()}", "LogCSharp"));
+		Assert.True(WebFrameworkUtility.LogWarning($"Warning CSharp API {GetCurrentLine()}", "LogCSharp"));
+		Assert.True(WebFrameworkUtility.LogError($"Error CSharp API {GetCurrentLine()}", "LogCSharp"));
 	}
 }

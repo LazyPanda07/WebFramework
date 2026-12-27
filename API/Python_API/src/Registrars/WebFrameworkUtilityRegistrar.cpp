@@ -22,6 +22,13 @@ namespace registrar
 	{
 		using namespace py::literals;
 
+		py::enum_<framework::utility::log::WebFrameworkVerbosity>(m, "WebFrameworkLogVerbosity")
+			.value("VERBOSE", framework::utility::log::WebFrameworkVerbosity::verbose)
+			.value("INFO", framework::utility::log::WebFrameworkVerbosity::info)
+			.value("WARNING", framework::utility::log::WebFrameworkVerbosity::warning)
+			.value("ERROR", framework::utility::log::WebFrameworkVerbosity::error)
+			.export_values();
+
 		m.def
 		(
 			"initialize_web_framework",
@@ -228,6 +235,7 @@ namespace registrar
 		m.def("log_warning", &framework::utility::log::warning<>, "message"_a, "category"_a);
 		m.def("log_error", &framework::utility::log::error<>, "message"_a, "category"_a);
 		m.def("log_fatal_error", &framework::utility::log::fatalError<>, "message"_a, "category"_a, "exit_code"_a);
+		m.def("set_log_verbosity", &framework::utility::log::setVerbosity, "verbosity"_a);
 
 		py::register_exception<framework::exceptions::WebFrameworkException>(m, "WebFrameworkException");
 	}

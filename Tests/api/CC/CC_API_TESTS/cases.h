@@ -17,3 +17,5 @@ void config_override_string_array(bool* assertFalse);
 void config_override_integer_array(bool* assertFalse);
 
 void generateSha256(bool* assertTrue, char** outErrorMessage);
+
+void logTest(bool* assertTrue);

@@ -18,6 +18,8 @@
 #pragma warning(disable: 6386)
 #endif
 
+static web_framework_t server;
+
 static char* getConfigurationData()
 {
 	FILE* in = fopen("multi_threaded_config.json", "r");
@@ -65,6 +67,8 @@ static config_t create_config()
 void initialize()
 {
 	wf_initialize_web_framework("");
+
+	wf_create_web_framework_from_path("proxy_config.json", &server);
 }
 
 void config_constructors(bool* configuration, bool* basePath, bool* rawConfiguration)
@@ -238,4 +242,39 @@ void generateSha256(bool* assertTrue, char** outErrorMessage)
 	}
 
 	wf_delete_string(result);
+}
+
+void logTest(bool* assertTrue)
+{
+	wf_set_log_verbosity(VERBOSE_VERBOSITY, assertTrue);
+
+	if (!*assertTrue)
+	{
+		return;
+	}
+
+	wf_log_verbose("Verbose CC API", "LogCC", assertTrue);
+
+	if (!*assertTrue)
+	{
+		return;
+	}
+
+	wf_log_info("Info CC API", "LogCC", assertTrue);
+
+	if (!*assertTrue)
+	{
+		return;
+	}
+
+	wf_log_warning("Warning CC API", "LogCC", assertTrue);
+
+	if (!*assertTrue)
+	{
+		return;
+	}
+
+	wf_log_error("Error CC API", "LogCC", assertTrue);
+
+	wf_delete_web_framework(server);
 }
