@@ -61,9 +61,7 @@ namespace framework::task_broker
 			Log::info<logging::message::rabbitmqLogin, logging::category::taskBroker>(channel);
 		}
 
-		amqp_rpc_reply_t reply = amqp_login(connection, "/", AMQP_DEFAULT_MAX_CHANNELS, AMQP_DEFAULT_FRAME_SIZE, 0, AMQP_SASL_METHOD_PLAIN, login.data(), password.data());
-
-		if (reply.library_error)
+		if (amqp_rpc_reply_t reply = amqp_login(connection, "/", AMQP_DEFAULT_MAX_CHANNELS, AMQP_DEFAULT_FRAME_SIZE, 0, AMQP_SASL_METHOD_PLAIN, login.data(), password.data()); reply.library_error)
 		{
 			utility::logAndThrowException<logging::message::rabbitmqLoginError, logging::category::taskBroker>(amqp_error_string2(reply.library_error));
 		}
@@ -103,7 +101,7 @@ namespace framework::task_broker
 		producer(settings, 1),
 		consumer(settings, 2)
 	{
-		
+
 	}
 
 	void RabbitMqTaskBroker::enqueueTask(json::JsonObject&& data)
@@ -119,17 +117,13 @@ namespace framework::task_broker
 
 		if (!hasQueue)
 		{
-			std::unique_lock<std::shared_mutex> lock(readWriteMutex);
+			std::lock_guard<std::shared_mutex> lock(readWriteMutex);
 
 			RabbitMqTaskBroker::callAmqpFunction(&amqp_queue_declare, producer, producer.connection, producer.channel, amqp_cstring_bytes(queue.data()), 0, 0, 0, 1, amqp_empty_table);
 			RabbitMqTaskBroker::callAmqpFunction(&amqp_basic_consume, consumer, consumer.connection, consumer.channel, amqp_cstring_bytes(queue.data()), amqp_empty_bytes, 0, 1, 0, amqp_empty_table);
 
 			queues.insert(queue);
 		}
-
-		std::ostringstream stream;
-
-		stream << data;
 
 		amqp_basic_publish
 		(
@@ -140,7 +134,7 @@ namespace framework::task_broker
 			0,
 			0,
 			nullptr,
-			amqp_cstring_bytes(stream.str().data())
+			amqp_cstring_bytes(static_cast<std::string>(data).data())
 		);
 	}
 
@@ -160,10 +154,12 @@ namespace framework::task_broker
 				return std::nullopt;
 			}
 
+			amqp_destroy_envelope(&envelope);
+
 			utility::logAndThrowException<logging::message::rabbitMqRequestTaskException, logging::category::taskBroker>(amqp_error_string2(reply.library_error));
 		}
 
-		json::JsonParser parser(std::string_view(static_cast<char*>(envelope.message.body.bytes), envelope.message.body.len));
+		json::JsonParser parser(std::string_view(static_cast<const char*>(envelope.message.body.bytes), envelope.message.body.len));
 
 		amqp_destroy_envelope(&envelope);
 

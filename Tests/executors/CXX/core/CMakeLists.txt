@@ -18,6 +18,7 @@ add_library(
 	src/TokenExecutor.cpp
 	src/TokenGiverExecutor.cpp
 	src/WebSocketEcho.cpp
+	src/CookieExecutor.cpp
 )
 
 target_include_directories(

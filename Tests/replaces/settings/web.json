@@ -9,6 +9,11 @@
     },
     "webSocketExecutorName": "WebSocketEcho"
   },
+  "CookieExecutor": {
+    "route": "cookie",
+    "loadType": "initialization",
+    "api": "{API_TYPE}"
+  },
   "CRUDExecutor": {
     "route": "database/{string:databaseImplementation}",
     "loadType": "initialization",

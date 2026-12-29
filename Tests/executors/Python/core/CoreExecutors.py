@@ -198,6 +198,14 @@ class OngoingRequestExecutor(StatefulExecutor):
             request.set_request_state(RequestState.IN_PROGRESS)
 
 
+class CookieExecutor(StatelessExecutor):
+    def do_get(self, request: HttpRequest, response: HttpResponse) -> None:
+        if "customCookie" in request.get_cookies():
+            response.set_body(f"Cookie is received: {request.get_cookies()["customCookie"]}")
+        else:
+            response.add_cookie("customCookie", "customCookieValue")
+
+
 class WebSocketEcho(WebSocketExecutor):
     def on_receive(self, frame):
         return frame.get_payload()

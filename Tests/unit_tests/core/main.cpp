@@ -31,6 +31,16 @@ int main(int argc, char** argv) try
 
 	useHTTPS = configParser.get<bool>("useHTTPS", true);
 
+	if (std::filesystem::exists("cookies.txt"))
+	{
+		std::filesystem::remove("cookies.txt");
+	}
+
+	if (std::filesystem::exists("cookie_response.txt"))
+	{
+		std::filesystem::remove("cookie_response.txt");
+	}
+
 	unit_test_utils::ProcessWrapper defaultHttpsServer = unit_test_utils::ProcessWrapper::runDefaultHttpsServer();
 
 	if (consoleParser.get<bool>("manual"))

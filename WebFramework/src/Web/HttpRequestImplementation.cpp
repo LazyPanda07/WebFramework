@@ -214,46 +214,14 @@ namespace framework
 
 	void HttpRequestImplementation::getCookies(void(initCookiesBuffer)(size_t size, void* buffer), void(*addCookie)(const char* key, const char* value, size_t index, void* buffer), void* buffer) const
 	{
-		const web::HeadersMap& headers = parser.getHeaders();
+		const std::unordered_map<std::string, std::string>& cookies = parser.getCookies();
+		size_t index = 0;
 
-		if (auto it = headers.find("Cookie"); it != headers.end())
+		initCookiesBuffer(cookies.size(), buffer);
+
+		for (const auto& [key, value] : cookies)
 		{
-			const std::string& cookies = it->second;
-			size_t offset = 0;
-			size_t index = 0;
-			std::vector<std::pair<std::string_view, std::string_view>> temp;
-
-			while (true)
-			{
-				size_t findKey = cookies.find('=', offset);
-				size_t findValue = cookies.find("; ", offset);
-
-				if (findKey == std::string::npos || findValue == std::string::npos)
-				{
-					break;
-				}
-
-				std::string::const_iterator startKey = cookies.begin() + offset;
-				std::string::const_iterator endKey = cookies.begin() + findKey;
-				std::string::const_iterator startValue = endKey + 1;
-				std::string::const_iterator endValue = findValue != std::string::npos ? (cookies.begin() + findValue) : (cookies.end());
-
-				temp.emplace_back(std::string_view(startKey, endKey), std::string_view(startValue, endValue));
-
-				if (findValue == std::string::npos)
-				{
-					break;
-				}
-
-				offset = findValue + 2;
-			}
-
-			initCookiesBuffer(temp.size(), buffer);
-
-			for (const auto& [key, value] : temp)
-			{
-				addCookie(key.data(), value.data(), index++, buffer);
-			}
+			addCookie(key.data(), value.data(), index++, buffer);
 		}
 	}
 

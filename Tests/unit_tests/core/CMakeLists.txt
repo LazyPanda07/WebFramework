@@ -22,6 +22,7 @@ add_executable(
 	cases/WebSocketEcho.cpp
 	cases/Encoding.cpp
 	cases/OngoingRequest.cpp
+	cases/Cookie.cpp
 )
 
 target_include_directories(

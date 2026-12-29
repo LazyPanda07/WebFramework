@@ -195,7 +195,7 @@ namespace framework
 		/// Client's cookies
 		/// </summary>
 		/// <returns>HTTP cookies as map</returns>
-		HeadersMap getCookies() const;
+		std::unordered_map<std::string, std::string> getCookies() const;
 
 		/**
 		 * @brief Get data from multipart/form-data
@@ -739,16 +739,16 @@ namespace framework
 		return WebFramework(implementation->getWebFrameworkInstance());
 	}
 
-	inline HttpRequest::HeadersMap HttpRequest::getCookies() const
+	inline std::unordered_map<std::string, std::string> HttpRequest::getCookies() const
 	{
-		HeadersMap result;
+		std::unordered_map<std::string, std::string> result;
 		auto initCookiesBuffer = [](size_t size, void* buffer)
 			{
-				reinterpret_cast<HttpRequest::HeadersMap*>(buffer)->reserve(size);
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
 			};
 		auto addCookie = [](const char* key, const char* value, size_t index, void* buffer)
 			{
-				reinterpret_cast<HttpRequest::HeadersMap*>(buffer)->try_emplace(key, value);
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
 			};
 
 		implementation->getCookies(initCookiesBuffer, addCookie, &result);

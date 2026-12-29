@@ -98,10 +98,7 @@ namespace framework
 
 	void HttpResponseImplementation::addCookie(const char* name, const char* value)
 	{
-		builder.headers
-		(
-			"Set-Cookie", std::format("{}={}", name, value)
-		);
+		builder.cookies(name, value);
 	}
 
 	void HttpResponseImplementation::setDefault()
