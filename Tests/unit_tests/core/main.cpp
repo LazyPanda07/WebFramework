@@ -36,11 +36,6 @@ int main(int argc, char** argv) try
 		std::filesystem::remove("cookies.txt");
 	}
 
-	if (std::filesystem::exists("cookie_response.txt"))
-	{
-		std::filesystem::remove("cookie_response.txt");
-	}
-
 	unit_test_utils::ProcessWrapper defaultHttpsServer = unit_test_utils::ProcessWrapper::runDefaultHttpsServer();
 
 	if (consoleParser.get<bool>("manual"))
@@ -60,7 +55,7 @@ int main(int argc, char** argv) try
 	}
 
 	unit_test_utils::ProcessWrapper server(unit_test_utils::ProcessWrapper(unit_test_utils::splitArguments(consoleParser.getRequired<std::string>("run_arguments"), serverConfig)));
-	
+
 	testing::InitGoogleTest(&argc, argv);
 
 	createLargeFile();

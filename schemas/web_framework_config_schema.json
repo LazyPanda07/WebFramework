@@ -322,6 +322,13 @@
             ]
           }
         },
+        "protectedAssets": {
+          "type": "array",
+          "description": "List of file names with extensions that can't be accessed from default GET requests",
+          "items": {
+            "type": "string"
+          }
+        },
         "JWTSecretVariableName": {
           "description": "Name of environment variable with JWT secret or null to prevent creating random secret",
           "oneOf": [

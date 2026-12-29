@@ -18,6 +18,8 @@ TEST(Cookie, Set)
 
 	ASSERT_EQ(errorCode, 0);
 	ASSERT_EQ(std::filesystem::file_size("cookie_response.txt"), 0);
+
+	std::filesystem::remove("cookie_response.txt");
 }
 
 TEST(Cookie, Get)
@@ -29,4 +31,6 @@ TEST(Cookie, Get)
 
 	ASSERT_EQ(errorCode, 0);
 	ASSERT_EQ((std::ostringstream() << std::ifstream("cookie_response.txt").rdbuf()).str(), "Cookie is received: customCookieValue");
+
+	std::filesystem::remove("cookie_response.txt");
 }

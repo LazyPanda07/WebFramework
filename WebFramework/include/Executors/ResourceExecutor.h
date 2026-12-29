@@ -5,6 +5,7 @@
 #include "WebInterfaces/IDynamicFile.h"
 
 #include <array>
+#include <unordered_set>
 
 #include <FileManager.h>
 
@@ -26,12 +27,15 @@ namespace framework
 		std::vector<asset::SingleBinaryAssetProvider> singleBinaryAssetProviders;
 		WFDPRenderer wfdpRenderer;
 		std::unordered_map<std::string_view, std::unique_ptr<interfaces::IStaticFileRenderer>, interfaces::InsensitiveStringViewHash, interfaces::InsensitiveStringViewEqual> staticRenderers;
+		std::unordered_set<std::string> protectedAssets;
 		bool enableExceptionMessages;
 
 	private:
 		void loadStaticRenderers();
 
 		void loadBinaryAssets(const json::JsonObject& webFrameworkObject, const utility::AdditionalServerSettings& additionalSettings, std::shared_ptr<threading::ThreadPool> threadPool);
+
+		void loadProtectedAssetsList(const json::JsonObject& webFrameworkObject);
 
 	private:
 		void applyExceptionSettings(const json::JsonObject& webFrameworkObject);

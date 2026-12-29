@@ -44,6 +44,7 @@ namespace json_settings
 	inline constexpr std::string_view runtimesKey = "runtimes";
 	inline constexpr std::string_view validationKey = "validation";
 	inline constexpr std::string_view binaryAssetsKey = "binaryAssets";
+	inline constexpr std::string_view protectedAssetsKey = "protectedAssets";
 	inline constexpr std::string_view pathKey = "path";
 	inline constexpr std::string_view fullyLoadKey = "fullyLoad";
 	inline constexpr std::string_view jwtSecretVariableNameKey = "JWTSecretVariableName";
@@ -280,6 +281,7 @@ namespace framework::logging
 		inline constexpr char startTaskConsuming[] = "Start task consuming";
 		inline constexpr char addTaskBroker[] = "Add task broker: {}";
 		inline constexpr char addBinaryAsset[] = "Add binary asset: {}, fully load: {}";
+		inline constexpr char addProtectedAsset[] = "Add protected asset: {}";
 		inline constexpr char jwtSecretVariable[] = "Use secret from variable: {}";
 		inline constexpr char userAgentFilterValue[] = "Add User-Agent filter: {}";
 		inline constexpr char wrongControlFrameSize[] = "Wrong size {} of control frame {}";

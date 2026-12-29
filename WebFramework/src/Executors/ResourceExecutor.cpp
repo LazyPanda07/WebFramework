@@ -1,6 +1,7 @@
 #include "Executors/ResourceExecutor.h"
 
 #include <HttpBuilder.h>
+#include <JsonArrayWrapper.h>
 
 #include "Rendering/MDRenderer.h"
 #include "Framework/WebFrameworkConstants.h"
@@ -105,6 +106,24 @@ namespace framework
 		}
 	}
 
+	void ResourceExecutor::loadProtectedAssetsList(const json::JsonObject& webFrameworkObject)
+	{
+		if (std::vector<json::JsonObject> temp; webFrameworkObject.tryGet<std::vector<json::JsonObject>>(json_settings::protectedAssetsKey, temp))
+		{
+			std::vector<std::string> assets = json::utility::JsonArrayWrapper(temp).as<std::string>();
+
+			if (Log::isValid())
+			{
+				for (std::string_view asset : assets)
+				{
+					Log::info<logging::message::addProtectedAsset, logging::category::resource>(asset);
+				}
+			}
+
+			protectedAssets.insert_range(std::move(assets));
+		}
+	}
+
 	void ResourceExecutor::applyExceptionSettings(const json::JsonObject& webFrameworkObject)
 	{
 		webFrameworkObject.tryGet<bool>(json_settings::enableExceptionMessagesKey, enableExceptionMessages);
@@ -153,6 +172,7 @@ namespace framework
 
 		this->loadStaticRenderers();
 		this->loadBinaryAssets(webFrameworkObject, additionalSettings, threadPool);
+		this->loadProtectedAssetsList(webFrameworkObject);
 		this->applyExceptionSettings(webFrameworkObject);
 	}
 
@@ -424,11 +444,25 @@ namespace framework
 
 	void ResourceExecutor::doGet(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response)
 	{
+		if (protectedAssets.contains(request.getRawParameters()))
+		{
+			this->forbiddenError(response);
+
+			return;
+		}
+
 		request.sendAssetFile(request.getRawParameters(), &response);
 	}
 
 	void ResourceExecutor::doPost(interfaces::IHttpRequest& request, interfaces::IHttpResponse& response) //-V524
 	{
+		if (protectedAssets.contains(request.getRawParameters()))
+		{
+			this->forbiddenError(response);
+
+			return;
+		}
+
 		request.sendAssetFile(request.getRawParameters(), &response);
 	}
 }
