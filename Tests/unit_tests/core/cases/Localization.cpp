@@ -24,7 +24,7 @@ TEST(Localization, English)
 
 		stream >> response;
 
-		ASSERT_EQ(web::HttpParser(response).getJson().get<std::string>("result"), localization::MultiLocalizationManager::getManager().getLocalizedString("LocalizationData", "key", language));
+		ASSERT_EQ(web::HttpParser(response).getJson().get<std::string>("result"), localization::MultiLocalizationManager::getManager().getLocalizedString("./LocalizationData", "key", language));
 	}
 	catch (const std::exception& e)
 	{
@@ -51,7 +51,7 @@ TEST(Localization, Russian)
 
 		stream >> response;
 
-		ASSERT_EQ(web::HttpParser(response).getJson().get<std::string>("result"), localization::MultiLocalizationManager::getManager().getLocalizedString("LocalizationData", "key", language));
+		ASSERT_EQ(web::HttpParser(response).getJson().get<std::string>("result"), localization::MultiLocalizationManager::getManager().getLocalizedString("./LocalizationData", "key", language));
 	}
 	catch (const std::exception& e)
 	{

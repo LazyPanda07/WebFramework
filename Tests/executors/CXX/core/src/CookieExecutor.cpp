@@ -2,7 +2,7 @@
 
 void CookieExecutor::doGet(framework::HttpRequest& request, framework::HttpResponse& response)
 {
-	std::unordered_map<std::string, std::string> cookies = request.getCookies();
+	const std::unordered_map<std::string, std::string>& cookies = request.getCookies();
 
 	if (auto it = cookies.find("customCookie"); it != cookies.end())
 	{

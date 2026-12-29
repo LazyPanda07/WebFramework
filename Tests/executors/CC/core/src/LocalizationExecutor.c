@@ -16,7 +16,7 @@ DEFINE_EXECUTOR_METHOD(LocalizationExecutor, GET_METHOD, request, response)
 	wf_get_request_json(request, &parser);
 
 	wf_get_json_parser_string(parser, "language", true, &language);
-	wf_get_localized_string("LocalizationData", "key", language, &localizedString);
+	wf_get_localized_string("./LocalizationData", "key", language, &localizedString);
 
 	wf_append_json_builder_string(builder, "result", localizedString);
 

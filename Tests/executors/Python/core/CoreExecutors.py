@@ -46,7 +46,7 @@ class HelloExecutor(StatelessExecutor):
 class LocalizationExecutor(StatelessExecutor):
     def do_get(self, request, response):
         response.set_body({
-            "result": get_localized_string("LocalizationData", "key", request.get_json()["language"])
+            "result": get_localized_string("./LocalizationData", "key", request.get_json()["language"])
         })
 
 

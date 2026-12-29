@@ -93,6 +93,7 @@ namespace framework
 		JsonParser json;
 		HeadersMap headers;
 		std::unordered_map<std::string, std::string> queryParameters;
+		std::unordered_map<std::string, std::string> cookies;
 		std::vector<Multipart> multiparts;
 		std::vector<std::string> chunks;
 
@@ -100,6 +101,8 @@ namespace framework
 		void initHeaders();
 
 		void initQueryParameters();
+
+		void initCookies();
 
 		void initMultiparts();
 
@@ -195,7 +198,7 @@ namespace framework
 		/// Client's cookies
 		/// </summary>
 		/// <returns>HTTP cookies as map</returns>
-		std::unordered_map<std::string, std::string> getCookies() const;
+		const std::unordered_map<std::string, std::string>& getCookies() const;
 
 		/**
 		 * @brief Get data from multipart/form-data
@@ -342,12 +345,12 @@ namespace framework
 		Database getDatabase(std::string_view databaseName) const;
 
 		/**
-		 * @brief 
-		 * @tparam T 
-		 * @param databaseName 
-		 * @param tableName 
+		 * @brief
+		 * @tparam T
+		 * @param databaseName
+		 * @param tableName
 		 * @param createTableQuery Can be empty for getting existing table
-		 * @return 
+		 * @return
 		 */
 		template<DatabaseImplementation T = DefaultDatabase>
 		Table getOrCreateTable(std::string_view databaseName, std::string_view tableName, std::string_view createTableQuery);
@@ -586,6 +589,20 @@ namespace framework
 		implementation->getQueryParameters(initQueryBuffer, addQueryParameter, &queryParameters);
 	}
 
+	inline void HttpRequest::initCookies()
+	{
+		auto initCookiesBuffer = [](size_t size, void* buffer)
+			{
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
+			};
+		auto addCookie = [](const char* key, const char* value, size_t index, void* buffer)
+			{
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
+			};
+
+		implementation->getCookies(initCookiesBuffer, addCookie, &cookies);
+	}
+
 	inline void HttpRequest::initMultiparts()
 	{
 		auto initMultipartsBuffer = [](size_t size, void* buffer)
@@ -646,10 +663,11 @@ namespace framework
 	{
 		implementation = other.implementation;
 		json = std::move(other.json);
-		headers = move(other.headers);
-		queryParameters = move(other.queryParameters);
-		multiparts = move(other.multiparts);
-		chunks = move(other.chunks);
+		headers = std::move(other.headers);
+		queryParameters = std::move(other.queryParameters);
+		cookies = std::move(other.cookies);
+		multiparts = std::move(other.multiparts);
+		chunks = std::move(other.chunks);
 
 		other.implementation = nullptr;
 
@@ -739,21 +757,9 @@ namespace framework
 		return WebFramework(implementation->getWebFrameworkInstance());
 	}
 
-	inline std::unordered_map<std::string, std::string> HttpRequest::getCookies() const
+	inline const std::unordered_map<std::string, std::string>& HttpRequest::getCookies() const
 	{
-		std::unordered_map<std::string, std::string> result;
-		auto initCookiesBuffer = [](size_t size, void* buffer)
-			{
-				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
-			};
-		auto addCookie = [](const char* key, const char* value, size_t index, void* buffer)
-			{
-				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
-			};
-
-		implementation->getCookies(initCookiesBuffer, addCookie, &result);
-
-		return result;
+		return cookies;
 	}
 
 	inline const std::vector<Multipart>& HttpRequest::getMultiparts() const
