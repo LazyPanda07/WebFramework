@@ -2,7 +2,7 @@
 
 void TokenExecutor::doGet(framework::HttpRequest& request, framework::HttpResponse& response)
 {
-	const framework::JsonObject data = *request.getTokenPayload();
+	framework::JsonObject data = *request.getTokenPayload();
 
 	response.setBody(data["userName"].get<std::string>());
 }

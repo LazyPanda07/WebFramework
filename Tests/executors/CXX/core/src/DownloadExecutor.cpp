@@ -2,7 +2,8 @@
 
 void DownloadExecutor::doGet(framework::HttpRequest& request, framework::HttpResponse& response)
 {
-	const std::string& fileName = request.getJson().get<std::string>("fileName");
+	framework::JsonParser parser = request.getJson();
+	const std::string& fileName = parser.get<std::string>("fileName");
 
 	request.streamFile(fileName, response, fileName);
 }

@@ -20,7 +20,7 @@ void AssetsExecutor::init(const framework::utility::ExecutorSettings& settings)
 
 void AssetsExecutor::doGet(framework::HttpRequest& request, framework::HttpResponse& response)
 {
-	const std::unordered_map<std::string, std::string>& queryParameters = request.getQueryParameters();
+	std::unordered_map<std::string, std::string> queryParameters = request.getQueryParameters();
 	framework::JsonObject arguments;
 
 	if (auto it = queryParameters.find("data"); it != queryParameters.end())

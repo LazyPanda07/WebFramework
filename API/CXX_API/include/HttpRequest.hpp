@@ -90,23 +90,8 @@ namespace framework
 
 	private:
 		interfaces::IHttpRequest* implementation;
-		JsonParser json;
-		HeadersMap headers;
-		std::unordered_map<std::string, std::string> queryParameters;
-		std::unordered_map<std::string, std::string> cookies;
 		std::vector<Multipart> multiparts;
 		std::vector<std::string> chunks;
-
-	private:
-		void initHeaders();
-
-		void initQueryParameters();
-
-		void initCookies();
-
-		void initMultiparts();
-
-		void initChunks();
 
 	public:
 		template<std::derived_from<exceptions::WebFrameworkAPIException> T>
@@ -142,7 +127,7 @@ namespace framework
 		/// GET parameters
 		/// </summary>
 		/// <returns>GET parameters as map</returns>
-		const std::unordered_map<std::string, std::string>& getQueryParameters() const;
+		std::unordered_map<std::string, std::string> getQueryParameters() const;
 
 		/// <summary>
 		/// HTTP version
@@ -154,7 +139,7 @@ namespace framework
 		/// All HTTP headers
 		/// </summary>
 		/// <returns>HTTP headers as map</returns>
-		const HeadersMap& getHeaders() const;
+		HeadersMap getHeaders() const;
 
 		/// <summary>
 		/// HTTP request body
@@ -198,13 +183,13 @@ namespace framework
 		/// Client's cookies
 		/// </summary>
 		/// <returns>HTTP cookies as map</returns>
-		const std::unordered_map<std::string, std::string>& getCookies() const;
+		std::unordered_map<std::string, std::string> getCookies() const;
 
 		/**
 		 * @brief Get data from multipart/form-data
 		 * @return
 		 */
-		const std::vector<Multipart>& getMultiparts() const;
+		std::vector<Multipart> getMultiparts() const;
 
 		LargeData getLargeData() const;
 
@@ -296,13 +281,13 @@ namespace framework
 		/// Getter for JsonParser
 		/// </summary>
 		/// <returns>JsonParser</returns>
-		const JsonParser& getJson() const;
+		JsonParser getJson() const;
 
 		/**
 		 * @brief Get chunks
 		 * @return
 		 */
-		const std::vector<std::string>& getChunks() const;
+		std::vector<std::string> getChunks() const;
 
 		std::string_view getRawRequest() const;
 
@@ -561,76 +546,6 @@ namespace framework
 
 	}
 
-	inline void HttpRequest::initHeaders()
-	{
-		auto initHeadersBuffer = [](size_t size, void* buffer)
-			{
-				reinterpret_cast<HttpRequest::HeadersMap*>(buffer)->reserve(size);
-			};
-		auto addHeader = [](const char* key, const char* value, size_t index, void* buffer)
-			{
-				reinterpret_cast<HttpRequest::HeadersMap*>(buffer)->try_emplace(key, value);
-			};
-
-		implementation->getHeaders(initHeadersBuffer, addHeader, &headers);
-	}
-
-	inline void HttpRequest::initQueryParameters()
-	{
-		auto initQueryBuffer = [](size_t size, void* buffer)
-			{
-				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
-			};
-		auto addQueryParameter = [](const char* key, const char* value, size_t index, void* buffer)
-			{
-				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
-			};
-
-		implementation->getQueryParameters(initQueryBuffer, addQueryParameter, &queryParameters);
-	}
-
-	inline void HttpRequest::initCookies()
-	{
-		auto initCookiesBuffer = [](size_t size, void* buffer)
-			{
-				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
-			};
-		auto addCookie = [](const char* key, const char* value, size_t index, void* buffer)
-			{
-				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
-			};
-
-		implementation->getCookies(initCookiesBuffer, addCookie, &cookies);
-	}
-
-	inline void HttpRequest::initMultiparts()
-	{
-		auto initMultipartsBuffer = [](size_t size, void* buffer)
-			{
-				static_cast<std::vector<Multipart>*>(buffer)->reserve(size);
-			};
-		auto addMultipart = [](const char* name, const char* fileName, const char* contentType, const char* data, size_t dataSize, size_t index, void* buffer)
-			{
-				static_cast<std::vector<Multipart>*>(buffer)->emplace_back(name, fileName, contentType, std::string(data, dataSize));
-			};
-
-		implementation->getMultiparts(initMultipartsBuffer, addMultipart, &multiparts);
-	}
-
-	inline void HttpRequest::initChunks()
-	{
-		auto addChunk = [](const char* chunk, size_t chunkSize, size_t index, void* buffer)
-			{
-				reinterpret_cast<std::vector<std::string>*>(buffer)->emplace_back(chunk, chunkSize);
-			};
-		auto initChunkBuffer = [](size_t size, void* buffer)
-			{
-				reinterpret_cast<std::vector<std::string>*>(buffer)->reserve(size);
-			};
-
-		implementation->getChunks(initChunkBuffer, addChunk, &chunks);
-	}
-
 	template<std::derived_from<exceptions::WebFrameworkAPIException> T>
 	inline bool HttpRequest::isException(const std::exception& exception)
 	{
@@ -645,13 +560,9 @@ namespace framework
 	}
 
 	inline HttpRequest::HttpRequest(interfaces::IHttpRequest* implementation) :
-		implementation(implementation),
-		json(implementation->getJson())
+		implementation(implementation)
 	{
-		this->initHeaders();
-		this->initQueryParameters();
-		this->initMultiparts();
-		this->initChunks();
+
 	}
 
 	inline HttpRequest::HttpRequest(HttpRequest&& other) noexcept
@@ -662,12 +573,6 @@ namespace framework
 	inline HttpRequest& HttpRequest::operator =(HttpRequest&& other) noexcept
 	{
 		implementation = other.implementation;
-		json = std::move(other.json);
-		headers = std::move(other.headers);
-		queryParameters = std::move(other.queryParameters);
-		cookies = std::move(other.cookies);
-		multiparts = std::move(other.multiparts);
-		chunks = std::move(other.chunks);
 
 		other.implementation = nullptr;
 
@@ -684,8 +589,21 @@ namespace framework
 		return implementation->getMethod();
 	}
 
-	inline const std::unordered_map<std::string, std::string>& HttpRequest::getQueryParameters() const
+	inline std::unordered_map<std::string, std::string> HttpRequest::getQueryParameters() const
 	{
+		auto initQueryBuffer = [](size_t size, void* buffer)
+			{
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
+			};
+		auto addQueryParameter = [](const char* key, const char* value, size_t index, void* buffer)
+			{
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
+			};
+
+		std::unordered_map<std::string, std::string> queryParameters;
+
+		implementation->getQueryParameters(initQueryBuffer, addQueryParameter, &queryParameters);
+
 		return queryParameters;
 	}
 
@@ -694,8 +612,21 @@ namespace framework
 		return std::format("HTTP/{}", implementation->getHTTPVersion());
 	}
 
-	inline const HttpRequest::HeadersMap& HttpRequest::getHeaders() const
+	inline HttpRequest::HeadersMap HttpRequest::getHeaders() const
 	{
+		auto initHeadersBuffer = [](size_t size, void* buffer)
+			{
+				reinterpret_cast<HeadersMap*>(buffer)->reserve(size);
+			};
+		auto addHeader = [](const char* key, const char* value, size_t index, void* buffer)
+			{
+				reinterpret_cast<HeadersMap*>(buffer)->try_emplace(key, value);
+			};
+
+		HeadersMap headers;
+
+		implementation->getHeaders(initHeadersBuffer, addHeader, &headers);
+
 		return headers;
 	}
 
@@ -757,13 +688,39 @@ namespace framework
 		return WebFramework(implementation->getWebFrameworkInstance());
 	}
 
-	inline const std::unordered_map<std::string, std::string>& HttpRequest::getCookies() const
+	inline std::unordered_map<std::string, std::string> HttpRequest::getCookies() const
 	{
+		auto initCookiesBuffer = [](size_t size, void* buffer)
+			{
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->reserve(size);
+			};
+		auto addCookie = [](const char* key, const char* value, size_t index, void* buffer)
+			{
+				reinterpret_cast<std::unordered_map<std::string, std::string>*>(buffer)->try_emplace(key, value);
+			};
+
+		std::unordered_map<std::string, std::string> cookies;
+
+		implementation->getCookies(initCookiesBuffer, addCookie, &cookies);
+
 		return cookies;
 	}
 
-	inline const std::vector<Multipart>& HttpRequest::getMultiparts() const
+	inline std::vector<Multipart> HttpRequest::getMultiparts() const
 	{
+		auto initMultipartsBuffer = [](size_t size, void* buffer)
+			{
+				static_cast<std::vector<Multipart>*>(buffer)->reserve(size);
+			};
+		auto addMultipart = [](const char* name, const char* fileName, const char* contentType, const char* data, size_t dataSize, size_t index, void* buffer)
+			{
+				static_cast<std::vector<Multipart>*>(buffer)->emplace_back(name, fileName, contentType, std::string(data, dataSize));
+			};
+
+		std::vector<Multipart> multiparts;
+
+		implementation->getMultiparts(initMultipartsBuffer, addMultipart, &multiparts);
+
 		return multiparts;
 	}
 
@@ -884,13 +841,26 @@ namespace framework
 		implementation->setRequestState(static_cast<interfaces::RequestState>(state));
 	}
 
-	inline const JsonParser& HttpRequest::getJson() const
+	inline JsonParser HttpRequest::getJson() const
 	{
-		return json;
+		return JsonParser(implementation->getJson());
 	}
 
-	inline const std::vector<std::string>& HttpRequest::getChunks() const
+	inline std::vector<std::string> HttpRequest::getChunks() const
 	{
+		auto addChunk = [](const char* chunk, size_t chunkSize, size_t index, void* buffer)
+			{
+				reinterpret_cast<std::vector<std::string>*>(buffer)->emplace_back(chunk, chunkSize);
+			};
+		auto initChunkBuffer = [](size_t size, void* buffer)
+			{
+				reinterpret_cast<std::vector<std::string>*>(buffer)->reserve(size);
+			};
+
+		std::vector<std::string> chunks;
+
+		implementation->getChunks(initChunkBuffer, addChunk, &chunks);
+
 		return chunks;
 	}
 
