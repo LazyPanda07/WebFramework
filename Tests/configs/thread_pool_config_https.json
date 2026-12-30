@@ -14,6 +14,9 @@
       "CoreExecutors"
     ],
     "assetsPath": "assets",
+    "protectedAssets": [
+      "protected_asset.txt"
+    ],
     "templatesPath": "templates",
     "cachingSize": 536870912,
     "webServerType": "threadPool",

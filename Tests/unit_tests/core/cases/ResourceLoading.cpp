@@ -145,6 +145,18 @@ TEST(ResourceLoading, EmptyExtension)
 
 	stream << request;
 	stream >> response;
-	
+
 	ASSERT_EQ(web::HttpParser(response).getBody(), "This is a file without extension.");
+}
+
+TEST(ResourceLoading, ProtectedAssets)
+{
+	streams::IOSocketStream stream = utility::createSocketStream();
+	std::string request = web::HttpBuilder().getRequest().parameters("protected_asset.txt").build();
+	std::string response;
+
+	stream << request;
+	stream >> response;
+
+	ASSERT_EQ(web::HttpParser(response).getResponseCode(), web::ResponseCodes::forbidden);
 }
