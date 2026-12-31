@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.0.0)
 
 set(PLATFORM_NAME "")
-set(JWT_CPP_VERSION 0.7.2)
+set(JWT_CPP_VERSION 0.7.3)
 set(JWT_BUILD_EXAMPLES OFF)
 
 project(jwt-cpp)
@@ -19,7 +19,11 @@ if (UNIX)
 		set(PLATFORM_NAME Android)
 	endif()
 elseif (WIN32)
-	set(PLATFORM_NAME Windows)
+	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "ARM64")
+		set(PLATFORM_NAME WindowsARM)
+	else()
+		set(PLATFORM_NAME Windows)
+	endif()
 endif()
 
 set(OPENSSL_ROOT_DIR ${PROJECT_SOURCE_DIR}/../../Networks/vendor/OpenSSL/${PLATFORM_NAME})

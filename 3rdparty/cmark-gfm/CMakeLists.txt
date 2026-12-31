@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.0.0)
 
-set(CMARK_GFM_TAG 0.29.0.gfm.13)
+set(CMARK_GFM_TAG 0.29.0.gfm.14)
 set(CMARK_BUILD_ARGUMENTS "")
 set(CMARK_BUILD_CMARK_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/_deps/build_cmark)
 

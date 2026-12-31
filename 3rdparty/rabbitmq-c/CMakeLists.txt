@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.0.0)
 
-set(RABBITMQ-C_TAG 47f99dce572b7229a11b9b011f5a6fd39b93bac1)
+set(RABBITMQ-C_VERSION 0.18.2)
 set(BUILD_SHARED_LIBS OFF)
 set(ENABLE_SSL_SUPPORT OFF)
 
@@ -11,7 +11,7 @@ include(FetchContent)
 FetchContent_Declare(
     ${PROJECT_NAME}
     GIT_REPOSITORY https://github.com/alanxz/rabbitmq-c.git
-    GIT_TAG ${RABBITMQ-C_TAG}
+    GIT_TAG v${RABBITMQ-C_VERSION}
 )
 
 FetchContent_MakeAvailable(${PROJECT_NAME})
